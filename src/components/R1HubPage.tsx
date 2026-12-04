@@ -1,4 +1,5 @@
 import { ArrowRight, CheckCircle2, MapPin, MessageCircle, Phone } from 'lucide-react';
+import type { ReactNode } from 'react';
 import Header from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import BrandBookingForm from '@/components/BrandBookingForm';
@@ -7,9 +8,15 @@ import { r1WhatsAppHref, type R1HubContent } from '@/data/r1HubContent';
 import defenderRepair from '@/assets/defender-accident-repair-corner.jpg';
 import '@/styles/r1-hubs.css';
 
-interface Props { content: R1HubContent; isArabic: boolean }
+interface Props {
+  content: R1HubContent;
+  isArabic: boolean;
+  heading?: string;
+  intro?: string;
+  editorial?: ReactNode;
+}
 
-export default function R1HubPage({ content, isArabic }: Props) {
+export default function R1HubPage({ content, isArabic, heading, intro, editorial }: Props) {
   const isRangeRover = content.kind === 'range-rover';
   const hubPath = `/brands/${isRangeRover ? 'range-rover' : 'defender'}-service-dubai`;
   const whatsappHref = r1WhatsAppHref(content);
@@ -37,8 +44,8 @@ export default function R1HubPage({ content, isArabic }: Props) {
           <div className="r1-hero-grid">
             <div className="r1-hero-copy">
               <p className="r1-eyebrow">{content.eyebrow}</p>
-              <h1 id="r1-title">{content.h1}</h1>
-              <p className="r1-lead">{content.intro}</p>
+              <h1 id="r1-title">{heading ?? content.h1}</h1>
+              <p className="r1-lead">{intro ?? content.intro}</p>
               {actions('hero')}
               <p className="r1-hero-note"><CheckCircle2 size={16} aria-hidden="true" />{isArabic ? 'فحص واضح · شرح العمل · موافقة قبل الإصلاح' : 'Inspect clearly · Explain the work · Approve before repair'}</p>
             </div>
@@ -79,6 +86,8 @@ export default function R1HubPage({ content, isArabic }: Props) {
       <section className="r1-section r1-workshop" aria-labelledby="r1-workshop-title"><div className="r1-shell r1-workshop-grid"><figure><img src={isRangeRover ? '/images/range-rover-vogue-service-a-workshop.webp' : defenderRepair} alt={isArabic ? isRangeRover ? 'رينج روفر فوج على رافعة في ورشة ديجي-تك بدبي' : 'زاوية ديفندر مفككة أثناء فحص إصلاح حادث في ورشة ديجي-تك' : isRangeRover ? 'Range Rover Vogue on a lift at the DIGITEC workshop in Dubai' : 'Defender front corner disassembled during the existing DIGITEC accident repair case'} width={isRangeRover ? 941 : 900} height={isRangeRover ? 1672 : 1600} loading="lazy" decoding="async" /><figcaption>{content.workshopCaption}</figcaption></figure><div><p className="r1-eyebrow">{isArabic ? 'من ورشتنا' : 'From our workshop'}</p><h2 id="r1-workshop-title">{isArabic ? isRangeRover ? 'تعرف على سيارتك قبل الزيارة' : 'تفاصيل عملية للمالك' : isRangeRover ? 'Know your vehicle before your visit' : 'Practical context for Defender owners'}</h2><p>{isArabic ? 'توفر الأدلة الحالية معلومات عن الصيانة والطراز وعملية الفحص. يبقى حجز الخدمة وتحديد الإصلاح مرتبطين بحالة سيارتك ونتائجها.' : 'The existing guides explain ownership, maintenance and the inspection process. Service booking and repair decisions remain specific to your vehicle and its findings.'}</p><ul className="r1-guide-links">{content.guides.map((guide) => <li key={guide.path}><Link to={guide.path}>{guide.title}<ArrowRight size={18} aria-hidden="true" /></Link></li>)}</ul><div className="r1-family-links"><Link to="/brands/land-rover-service-dubai">{isArabic ? 'صيانة لاند روفر: الصفحة الرئيسية للعلامة' : 'General Land Rover service enquiries'}</Link><Link to={`/brands/${isRangeRover ? 'defender' : 'range-rover'}-service-dubai`}>{isArabic ? isRangeRover ? 'صيانة وإصلاح لاند روفر ديفندر' : 'صيانة وإصلاح رينج روفر' : isRangeRover ? 'Land Rover Defender service & repair' : 'Range Rover service & repair'}</Link></div></div></div></section>
 
       {isRangeRover && <section className="r1-section r1-paint-care" aria-labelledby="r1-paint-title"><div className="r1-shell"><h2 id="r1-paint-title">{isArabic ? 'العناية بطلاء رينج روفر' : 'Paint care for your Range Rover'}</h2><p>{isArabic ? <>إذا كنت تخطط أيضاً للعناية بالمظهر، راجع <Link to="/services/paint-protection-film">خيارات تغطية أفلام حماية الطلاء</Link> للألواح التي تريد حمايتها، و<Link to="/services/ceramic-coating">تحضير السيراميك والعناية به</Link> لصيانة السطح. تُراجع حالة الطلاء وأي إصلاحات سابقة قبل الاتفاق على النطاق المناسب.</> : <>If you are also planning finish care, compare <Link to="/services/paint-protection-film">selected-panel and full-body paint protection film</Link> for the panels you want to protect, and <Link to="/services/ceramic-coating">ceramic coating preparation and maintenance</Link> for surface care. The paint condition and previous repairs are reviewed before a suitable scope is agreed.</>}</p></div></section>}
+
+      {editorial}
 
       <section id="r1-faqs" className="r1-section r1-faq" aria-labelledby="r1-faq-title"><div className="r1-shell"><div className="r1-section-heading"><p className="r1-eyebrow">{isArabic ? 'أسئلة الملاك' : 'Owner questions'}</p><h2 id="r1-faq-title">{isArabic ? `أسئلة عن صيانة ${content.name}` : `${content.name} service FAQs`}</h2></div><div className="r1-faq-list">{content.faqs.map((faq) => <details key={faq.q}><summary>{faq.q}</summary><p>{faq.a}</p></details>)}</div></div></section>
 

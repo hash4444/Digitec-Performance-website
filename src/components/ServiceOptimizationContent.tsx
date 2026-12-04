@@ -5,15 +5,17 @@ import { useSeo, type SeoProps } from '@/hooks/use-seo';
 interface Props {
   copy?: ServiceLocaleCopy;
   standalone?: boolean;
+  brand?: boolean;
 }
 
 /** Renders authored guidance in initial HTML. Existing booking controls remain separate. */
-export function ServiceOptimizationContent({ copy, standalone }: Props) {
+export function ServiceOptimizationContent({ copy, standalone, brand }: Props) {
   if (!copy) return null;
 
   return (
     <div
-      data-service-optimization="true"
+      data-service-optimization={brand ? undefined : 'true'}
+      data-brand-optimization={brand ? 'true' : undefined}
       className={standalone ? 'mx-auto max-w-5xl space-y-8 px-5 py-12 sm:px-8 sm:py-16' : 'space-y-8'}
     >
       {copy.intro && <p className="text-lg leading-relaxed">{copy.intro}</p>}

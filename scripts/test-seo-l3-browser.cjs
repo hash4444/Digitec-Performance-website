@@ -1,6 +1,7 @@
 /* Run after npm run build, node scripts/prepare-seo-l3-inventory.mjs, and
  * scripts/verify-seo-l3.py, which writes the expected rendered metadata.
  * Example: node scripts/test-seo-l3-browser.cjs --baseline-dist /tmp/l2/dist
+ * Use --phase l4 with the equivalent L4 registry and rendered evidence files.
  * Supply --candidate-port and --baseline-port to use existing loopback previews.
  * Use --playwright-module or PLAYWRIGHT_MODULE and --chrome or CHROME_PATH
  * to specify an installed Playwright module and browser executable if needed.
@@ -23,14 +24,27 @@ const contentTypes = { ...imageTypes, '.html': 'text/html; charset=utf-8', '.js'
   '.xml': 'application/xml', '.txt': 'text/plain', '.pdf': 'application/pdf' };
 
 const { values: args } = parseArgs({ options: {
+  phase: { type: 'string', default: 'l3' },
   'baseline-dist': { type: 'string' }, 'candidate-dist': { type: 'string' },
   'baseline-port': { type: 'string' }, 'candidate-port': { type: 'string' },
-  registry: { type: 'string', default: 'release-qa.local/l3/registry-selection.json' },
-  'rendered-evidence': { type: 'string', default: 'release-qa.local/l3/rendered-evidence.json' },
-  output: { type: 'string', default: 'release-qa.local/l3/browser' },
+  registry: { type: 'string' },
+  'rendered-evidence': { type: 'string' },
+  output: { type: 'string' },
   'playwright-module': { type: 'string' }, chrome: { type: 'string' },
   workers: { type: 'string', default: '4' },
 } });
+assert(['l3', 'l4'].includes(args.phase), 'Use --phase l3 or --phase l4.');
+const brandPhase = args.phase === 'l4';
+const artifactDir = path.join('release-qa.local', args.phase);
+const marker = brandPhase ? '[data-brand-optimization="true"]' : '[data-service-optimization="true"]';
+const extraDesktopRoutes = brandPhase
+  ? ['/brands', '/ar/brands', '/brands/bmw-service-dubai', '/ar/brands/bmw-service-dubai',
+    '/brands/porsche-service-dubai', '/ar/brands/porsche-service-dubai', '/brands/land-rover-service-dubai',
+    '/brands/range-rover-service-dubai', '/ar/brands/range-rover-service-dubai', '/ar/brands/defender-service-dubai',
+    '/ar/brands/mercedes-benz-service-dubai', '/ar/brands/cadillac-service-dubai', '/ar/brands/byd-service-dubai']
+  : ['/ar/services/transmission-repair-dubai', '/ar/services/paint-protection-film'];
+const screenshotRoutes = new Set(['/brands', '/ar/brands', '/brands/bmw-service-dubai',
+  '/ar/brands/porsche-service-dubai', '/brands/land-rover-service-dubai', '/ar/brands/range-rover-service-dubai']);
 
 function installedPlaywright() {
   const configured = args['playwright-module'] ?? process.env.PLAYWRIGHT_MODULE;
@@ -145,11 +159,11 @@ async function loaded(page, base, route) {
   return response;
 }
 
-async function inspect(page, raw, previous) {
-  return page.evaluate(({ rawMarkup, previousMarkup }) => {
+async function inspect(page, raw, previous, directory) {
+  return page.evaluate(({ rawMarkup, previousMarkup, selector, directory, brandPhase }) => {
     const clean = value => value.trim().replace(/\s+/gu, ' ');
     function snapshot(doc) {
-      const blocks = [...doc.querySelectorAll('[data-service-optimization="true"]')];
+      const blocks = [...doc.querySelectorAll(selector)];
       const contact = href => /^(tel:|mailto:|https:\/\/(?:wa\.me|api\.whatsapp\.com|maps\.google\.com)\/)/iu.test(href);
       const contactLinks = [...doc.querySelectorAll('a[href]')].map(anchor => anchor.getAttribute('href')).filter(contact).sort();
       return {
@@ -163,14 +177,18 @@ async function inspect(page, raw, previous) {
         graph: [...doc.querySelectorAll('script[type="application/ld+json"]')].map(node => JSON.parse(node.textContent)),
         sections: blocks.flatMap(block => [...block.querySelectorAll('h2')].map(node => clean(node.textContent))),
         paragraphs: blocks.flatMap(block => [...block.querySelectorAll('p')].map(node => clean(node.textContent))),
-        links: blocks.flatMap(block => [...block.querySelectorAll('a[href]')].map(anchor => [anchor.getAttribute('href'), clean(anchor.textContent)])),
+        links: blocks.flatMap(block => [...block.querySelectorAll('a[href]')].map(anchor => [
+          anchor.getAttribute('href'),
+          clean((directory ? anchor.querySelector('h3') ?? anchor : anchor).textContent),
+        ])),
+        bodyParagraphs: brandPhase ? [...doc.body.querySelectorAll('p')].map(node => clean(node.textContent)) : [],
         blockCount: blocks.length,
         contactLinks,
         forms: [...doc.querySelectorAll('form')].map(form => [form.getAttribute('action'), form.getAttribute('method')]),
       };
     }
     const parser = new DOMParser();
-    const block = document.querySelector('[data-service-optimization="true"]');
+    const block = document.querySelector(selector);
     const visible = node => !!(node && node.getClientRects().length && getComputedStyle(node).visibility === 'visible');
     return {
       server: snapshot(parser.parseFromString(rawMarkup, 'text/html')),
@@ -180,12 +198,12 @@ async function inspect(page, raw, previous) {
       dir: document.documentElement.dir,
       overflowPixels: Math.max(0, document.documentElement.scrollWidth - innerWidth),
     };
-  }, { rawMarkup: raw, previousMarkup: previous });
+  }, { rawMarkup: raw, previousMarkup: previous, selector: marker, directory, brandPhase });
 }
 
 const clean = value => value.trim().replace(/\s+/gu, ' ');
 
-async function checkService(browser, candidate, baseline, row, viewport, audit) {
+async function checkPage(browser, candidate, baseline, row, viewport, output, audit) {
   const context = await isolatedContext(browser, candidate, viewport, audit);
   const page = await context.newPage();
   const runtimeErrors = watchErrors(page, candidate);
@@ -194,14 +212,19 @@ async function checkService(browser, candidate, baseline, row, viewport, audit) 
       loaded(page, candidate, row.path),
       fetch(`${baseline}${row.path}`, { redirect: 'error', signal: AbortSignal.timeout(15000) }),
     ]);
-    await page.waitForFunction(() => {
-      const editorial = document.querySelector('[data-service-optimization="true"]');
+    await page.waitForFunction(selector => {
+      const editorial = document.querySelector(selector);
       return editorial && Object.keys(editorial).some(key => key.startsWith('__reactFiber$'));
-    }, undefined, { timeout: 8000 });
+    }, marker, { timeout: 8000 });
     assert.equal(reference.status, 200, `${row.path}: baseline document missing`);
     const [raw, previous] = await Promise.all([response.text(), reference.text()]);
-    const { server, hydrated, previous: before, overflowPixels, visible, dir } = await inspect(page, raw, previous);
+    const directory = row.batch === 'L4.8';
+    const { server, hydrated, previous: before, overflowPixels, visible, dir } = await inspect(page, raw, previous, directory);
     const { copy, language, expected } = row;
+    const headings = copy.sections.map(section => clean(section.heading));
+    const paragraphs = [brandPhase ? undefined : copy.intro, ...copy.sections.flatMap(section => section.paragraphs),
+      copy.enquiry].filter(Boolean).map(clean);
+    const links = copy.sections.flatMap(section => (section.links ?? []).map(link => [link.path, clean(link.label)]));
     for (const field of ['h1', 'title', 'description']) {
       assert.deepEqual(before[field], expected.before[field], `baseline ${field} differs from the rendered evidence`);
     }
@@ -221,19 +244,38 @@ async function checkService(browser, candidate, baseline, row, viewport, audit) 
       assert(isDeepStrictEqual(doc.contactLinks, before.contactLinks), `${phase}: contact destinations changed`);
       assert(doc.contactLinks.some(href => /(?:tel:|https:\/\/(?:wa\.me|api\.whatsapp\.com)\/)/iu.test(href)), `${phase}: missing telephone or WhatsApp enquiry`);
       assert.deepEqual(doc.forms, before.forms, `${phase}: form destinations changed`);
-      assert.deepEqual(doc.sections, copy.sections.map(section => clean(section.heading)), `${phase}: missing authored headings`);
-      const paragraphs = [copy.intro, ...copy.sections.flatMap(section => section.paragraphs), copy.enquiry].filter(Boolean).map(clean);
-      assert.deepEqual(doc.paragraphs, paragraphs, `${phase}: missing authored editorial paragraphs`);
-      assert.deepEqual(doc.links, copy.sections.flatMap(section => (section.links ?? []).map(link => [link.path, clean(link.label)])),
-        `${phase}: contextual links differ`);
+      assert.deepEqual(doc.sections, headings, `${phase}: missing authored headings`);
+      if (brandPhase && copy.intro) {
+        assert(doc.bodyParagraphs.includes(clean(copy.intro)), `${phase}: missing authored introduction`);
+      }
+      if (directory) {
+        assert.equal(doc.links.length, 38, `${phase}: expected 38 linked brand destinations`);
+        assert.equal(new Set(doc.links.map(([href]) => href)).size, 38, `${phase}: duplicate brand directory destinations`);
+        assert.deepEqual(doc.links.toSorted(), links.toSorted(), `${phase}: brand directory links differ`);
+        assert.deepEqual(doc.paragraphs, paragraphs, `${phase}: missing authored directory text`);
+        const itemList = doc.graph.flatMap(graph => graph['@graph'] ?? [graph]).find(node => node['@type'] === 'ItemList');
+        assert.equal(itemList?.numberOfItems, 38, `${phase}: unexpected structured directory count`);
+        assert.deepEqual(itemList.itemListElement.map(item => item.url), doc.links.map(([href]) => `${origin}${href}`),
+          `${phase}: structured directory and visible links differ`);
+      } else {
+        assert.deepEqual(doc.paragraphs, paragraphs, `${phase}: missing authored editorial paragraphs`);
+        assert.deepEqual(doc.links, links, `${phase}: contextual links differ`);
+      }
     }
     assert(isDeepStrictEqual(hydrated.graph, server.graph), 'Initial and hydrated JSON-LD differ');
     assert.equal(dir, language === 'ar' ? 'rtl' : 'ltr', 'Unexpected writing direction');
     assert(visible, 'Authored heading, text or links are not visible');
     assert(overflowPixels <= 1, `Horizontal overflow: ${overflowPixels}px`);
     assert.deepEqual(runtimeErrors, [], 'Runtime or hydration errors');
-    return { path: row.path, width: viewport.width, language, passed: true, overflowPixels,
+    const result = { path: row.path, width: viewport.width, language, passed: true, overflowPixels,
       initialAndHydratedGraphEntries: hydrated.graph.length, contactLinkCount: hydrated.contactLinks.length };
+    if (brandPhase && screenshotRoutes.has(row.path)) {
+      await page.locator(marker).locator('h2').first().scrollIntoViewIfNeeded();
+      const filename = `${row.path.slice(1).replaceAll('/', '-')}-${viewport.width}.png`;
+      await page.screenshot({ path: path.join(output, filename), animations: 'disabled', caret: 'hide' });
+      result.screenshot = filename;
+    }
+    return result;
   } catch (error) {
     return { path: row.path, width: viewport.width, language: row.language, passed: false, error: error.message, runtimeErrors };
   } finally {
@@ -271,25 +313,37 @@ async function captureHome(browser, base, stage, route, viewport, output, audit)
 }
 
 async function main() {
-  const { records } = JSON.parse(await readFile(args.registry, 'utf8'));
-  const { pages } = JSON.parse(await readFile(args['rendered-evidence'], 'utf8'));
+  const registry = args.registry ?? path.join(artifactDir, 'registry-selection.json');
+  const evidence = args['rendered-evidence'] ?? path.join(artifactDir, 'rendered-evidence.json');
+  const { records } = JSON.parse(await readFile(registry, 'utf8'));
+  const { pages } = JSON.parse(await readFile(evidence, 'utf8'));
   const expectedByPath = new Map(pages.map(row => [row.path, row]));
   const routeNames = new Set(records.map(row => row.path));
-  assert.equal(records.length, 82, 'Expected 43 English and 39 Arabic pages.');
+  const mobileCount = brandPhase ? 78 : 82;
+  assert.equal(records.length, mobileCount, brandPhase ? 'Expected 38 bilingual brand hubs and two directories.' : 'Expected 43 English and 39 Arabic pages.');
   assert.equal(records.filter(row => row.language === 'ar').length, 39, 'Unexpected Arabic page count.');
-  assert.equal(routeNames.size, records.length, 'Duplicate service paths.');
+  assert.equal(routeNames.size, records.length, 'Duplicate editorial paths.');
   assert.deepEqual(new Set(expectedByPath.keys()), routeNames, 'Rendered evidence does not cover the same pages as the editorial selection.');
-  assert.deepEqual(new Set(records.map(row => row.batch)), new Set(Array.from({ length: 8 }, (_, index) => `L3.${index + 1}`)), 'Expected every service batch.');
+  assert.deepEqual(new Set(records.map(row => row.batch)), new Set(Array.from({ length: 8 }, (_, index) => `${args.phase.toUpperCase()}.${index + 1}`)), 'Expected every editorial batch.');
   assert(records.every(row => /^\/(?!\/)[a-z0-9/-]+$/u.test(row.path)), 'Invalid path in editorial selection.');
+  if (brandPhase) {
+    const directories = records.filter(row => row.batch === 'L4.8').map(row => row.path).sort();
+    assert.deepEqual(directories, ['/ar/brands', '/brands'], 'Expected both existing brand directory owners.');
+    const hubPaths = records.filter(row => row.batch !== 'L4.8').map(row => row.path);
+    assert(hubPaths.every(route => /^(?:\/ar)?\/brands\/[a-z0-9-]+-service-dubai$/u.test(route)), 'Unexpected brand hub route.');
+    const english = hubPaths.filter(route => !route.startsWith('/ar/')).map(route => `/ar${route}`).sort();
+    assert.deepEqual(hubPaths.filter(route => route.startsWith('/ar/')).sort(), english, 'Missing existing language equivalents.');
+  }
   const workers = Number(args.workers);
   assert(Number.isInteger(workers) && workers > 0 && workers <= 8, 'Use --workers between 1 and 8.');
-  const output = path.resolve(args.output);
+  const output = path.resolve(args.output ?? path.join(artifactDir, 'browser'));
   await mkdir(output, { recursive: true });
   const audit = { blocked: 0 };
   const report = { results: [], homepage: [], errors: [] };
   const { chromium } = installedPlaywright();
   const executablePath = await browserExecutable(chromium);
   const browser = await chromium.launch({ executablePath, headless: true, args: ['--disable-gpu'] });
+  let expectedResultCount = 92;
   let candidate;
   let baseline;
   try {
@@ -297,15 +351,19 @@ async function main() {
     candidate = await preview('candidate', 'dist');
     const representative = new Set(records.filter(row => row.language === 'en')
       .filter((row, i, all) => all.findIndex(item => item.batch === row.batch) === i).map(row => row.path));
+    extraDesktopRoutes.forEach(route => representative.add(route));
     const exercises = records.map(row => ({ ...row, expected: expectedByPath.get(row.path) })).flatMap(row => [
       { row, viewport: mobile },
-      ...(representative.has(row.path) || ['/ar/services/transmission-repair-dubai', '/ar/services/paint-protection-film'].includes(row.path)
-        ? [{ row, viewport: desktop }] : []),
+      ...(representative.has(row.path) ? [{ row, viewport: desktop }] : []),
     ]);
+    if (brandPhase) {
+      assert(exercises.length - mobileCount >= 10, 'Expected at least 10 representative desktop checks.');
+      expectedResultCount = exercises.length;
+    }
     for (let start = 0; start < exercises.length; start += workers) {
       const group = exercises.slice(start, start + workers);
       report.results.push(...await Promise.all(group.map(({ row, viewport }) =>
-        checkService(browser, candidate.url, baseline.url, row, viewport, audit))));
+        checkPage(browser, candidate.url, baseline.url, row, viewport, output, audit))));
     }
     for (const viewport of [mobile, desktop]) {
       for (const route of ['/', '/ar']) {
@@ -326,7 +384,7 @@ async function main() {
   }
   report.blockedRequests = audit.blocked;
   const failures = report.results.filter(result => !result.passed);
-  report.passed = !report.errors.length && !failures.length && report.results.length === 92
+  report.passed = !report.errors.length && !failures.length && report.results.length === expectedResultCount
     && report.homepage.length === 4 && report.homepage.every(result => result.identical);
   await writeFile(path.join(output, 'browser-regression.json'), `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify({ passed: report.passed, mobile: report.results.filter(result => result.width === mobile.width && result.passed).length,

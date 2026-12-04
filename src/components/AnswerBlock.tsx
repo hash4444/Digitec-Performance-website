@@ -8,6 +8,7 @@ interface AnswerBlockProps {
   /** Optional supporting facts, kept short so they stay quotable. */
   facts?: string[];
   className?: string;
+  showKicker?: boolean;
 }
 
 /**
@@ -15,11 +16,11 @@ interface AnswerBlockProps {
  * Keeps a single quotable paragraph immediately after the question so the
  * page states its answer without requiring the whole section to be read.
  */
-export const AnswerBlock = ({ question, answer, facts, className = '' }: AnswerBlockProps) => (
+export const AnswerBlock = ({ question, answer, facts, className = '', showKicker = true }: AnswerBlockProps) => (
   <section className={`home-section ${className}`} aria-label={question}>
     <div className="home-container grid gap-10 lg:grid-cols-[0.65fr_1.35fr] lg:gap-20">
       <div>
-        <p className="home-kicker mb-4">Quick answer</p>
+        {showKicker && <p className="home-kicker mb-4">Quick answer</p>}
         <h2 className="text-3xl font-semibold leading-tight tracking-[-0.035em] text-off-white sm:text-4xl">{question}</h2>
       </div>
       <div>

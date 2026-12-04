@@ -6,6 +6,9 @@ import { Phone, MessageCircle, CheckCircle2, ArrowRight, MapPin } from 'lucide-r
 import Header from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { useSeo } from '@/hooks/use-seo';
+import { BrandEditorialBoundary } from '@/components/BrandEditorialBoundary';
+import { ServiceOptimizationContent } from '@/components/ServiceOptimizationContent';
+import type { BrandLocaleCopy } from '@/data/brand-optimization/types';
 import { brands, getBrandBySlug } from '@/data/brands';
 import { getServiceBySlug } from '@/data/services';
 import {
@@ -196,7 +199,7 @@ const DEFENDER_MODEL_GROUPS = [
 const getBrandSeoCopy = (brand: { name: string; specialization: string; whyChoose: { title: string }[] }) => {
   const focusAreas = brand.whyChoose.map((w) => w.title).slice(0, 4);
   return {
-    intro: `Digi-Tec Performance Center is an independent European and luxury car workshop in Al Quoz, Dubai, established in 2002. This page explains the inspection, maintenance and repair topics owners can discuss for a ${brand.name}; the team confirms the exact model and requested work before booking.`,
+    intro: `Digi-Tec Performance Center is an independent multi-brand workshop in Al Quoz, Dubai, established in 2002. This page explains the inspection, maintenance and repair topics owners can discuss for a ${brand.name}; the team confirms the exact model and requested work before booking.`,
     dubai: `Dubai heat, traffic and dust can add load to cooling, battery, brake, tyre and air-conditioning systems. A ${brand.name} inspection can account for those conditions, while the correct maintenance plan still depends on the exact model, recorded history, mileage and how the vehicle is used.`,
     expertise: `Common ${brand.name} enquiries include ${focusAreas.join(', ')}. The available inspection and repair scope depends on the vehicle and concern, so diagnostic findings are reviewed before parts or additional work are recommended.`,
     parts: `Each estimate should identify the proposed parts and fluids before approval. Depending on the repair, availability and owner preference, this may include genuine ${brand.name} parts, established OE-supplier components or another suitable customer-approved option.`,
@@ -445,15 +448,40 @@ const BRAND_MODELS: Record<string, string[]> = {
 
 const getServiceProfileSlug = (brandSlug: string) => brandSlug;
 
-const BrandPage = () => {
+const mixedPowertrainBrands = new Set([
+  'audi-service-dubai', 'bmw-service-dubai', 'cadillac-service-dubai', 'chevrolet-service-dubai',
+  'chrysler-service-dubai', 'corvette-service-dubai', 'dodge-service-dubai', 'ford-service-dubai',
+  'genesis-service-dubai', 'gmc-service-dubai', 'hummer-service-dubai', 'jaguar-service-dubai',
+  'jeep-service-dubai', 'jetour-service-dubai', 'lincoln-service-dubai', 'mercedes-benz-service-dubai', 'mini-service-dubai', 'porsche-service-dubai',
+  'rolls-royce-service-dubai', 'volkswagen-service-dubai', 'volvo-service-dubai',
+]);
+const platformAccessReviewBrands = new Set(['genesis-service-dubai', 'subaru-service-dubai', 'volvo-service-dubai']);
+const preliminaryReviewBrands = new Set([
+  'bugatti-service-dubai', 'koenigsegg-service-dubai', 'pagani-service-dubai',
+]);
+
+const BrandHub = ({ slug, optimization }: { slug?: string; optimization?: BrandLocaleCopy }) => {
   const { isArabic, localizedPath } = useLocale();
-  const { slug } = useParams<{ slug: string }>();
   const sourceBrand = slug ? getBrandBySlug(slug) : undefined;
   const mercedesCampaign = mercedesServiceCampaign[isArabic ? 'ar' : 'en'];
   const serviceSprintBrand = getServiceSprintBrand(sourceBrand?.slug);
   const isTeslaHub = sourceBrand?.slug === 'tesla-service-dubai';
   const isBydHub = sourceBrand?.slug === 'byd-service-dubai';
   const isElectrifiedHub = isTeslaHub || isBydHub;
+  const isRoxHub = sourceBrand?.slug === 'rox-service-dubai';
+  const hasMixedPowertrains = mixedPowertrainBrands.has(sourceBrand?.slug ?? '');
+  const isPreliminaryReview = preliminaryReviewBrands.has(sourceBrand?.slug ?? '');
+  const platformAccessNeedsReview = platformAccessReviewBrands.has(sourceBrand?.slug ?? '');
+  const mixedPowertrainScope = isArabic
+    ? 'نعتمد على نوع منظومة الدفع والتجهيزات الفعلية لتحديد نطاق الفحص. تخص خدمات زيت المحرك والوقود والعادم الطرازات التي تحتوي على محرك احتراق. تُراجع أعمال الجهد العالي والشحن بصورة منفصلة قبل قبولها.'
+    : 'Inspection scope depends on the fitted powertrain and equipment. Engine oil, fuel and exhaust service apply to models with a combustion engine. High-voltage and charging work needs a separate scope confirmation.';
+  const rangeExtenderScope = isArabic
+    ? 'تتعلق صيانة زيت المحرك بمولد مدى روكس 01 بحسب مواصفة السيارة. يُحدد نطاق فحص الفرامل والتكييف والجهد المنخفض حسب التجهيزات. تتطلب منظومة الجر والبطارية عالية الجهد والشحن مراجعة منفصلة.'
+    : 'ROX 01 engine oil service applies to the range-extender generator engine as specified for the vehicle. Brake, climate and low-voltage inspection depends on the equipment. Traction drive, high-voltage battery and charging enquiries need separate review.';
+  const variantScope = isRoxHub ? rangeExtenderScope : hasMixedPowertrains ? mixedPowertrainScope : undefined;
+  const preliminaryScope = isArabic
+    ? 'أرسل الطراز والسنة ورقم الهيكل وتفاصيل الطلب لمراجعة الإمكانية قبل الحجز. يُحدد قبول العمل بعد التحقق من الأدوات والإجراءات والقطع والدعم المطلوب.'
+    : 'Send the model, year, VIN and requested work for a preliminary review. Acceptance depends on the required tooling, procedures, parts and specialist support.';
   const powertrainScope = isTeslaHub
     ? (isArabic ? 'نحدد الفحص المتاح للشاسيه والفرامل والتكييف والأنظمة منخفضة الجهد من الطراز والتجهيزات. تتطلب أعمال بطارية الجر أو وحدة الدفع أو الشحن تأكيداً منفصلاً.' : 'Chassis, brake, climate and low-voltage inspection scope depends on the model and fitted equipment. Traction-battery, drive-unit and charging work require separate confirmation.')
     : (isArabic ? 'نحدد أولاً ما إذا كانت السيارة كهربائية أو هجينة. تنطبق خدمة زيت محرك الاحتراق والعادم والوقود على الطراز الهجين المتوافق فقط بعد التأكد من نطاق العمل.' : 'We first identify the battery-electric or hybrid powertrain. Combustion-engine oil, exhaust and fuel-system work applies only to compatible hybrids after confirming the requested scope.');
@@ -498,8 +526,8 @@ const BrandPage = () => {
     ]);
     const webPage = buildWebPage({
       url,
-      name: entityName,
-      description: schemaDescription,
+      name: optimization?.heading ?? entityName,
+      description: optimization?.description ?? schemaDescription,
       breadcrumbId: `${url}#breadcrumb`,
       primaryImage: schemaImage,
       mainEntityId: `${url}#service`,
@@ -508,7 +536,7 @@ const BrandPage = () => {
       name: sourceBrand?.name ?? brand.name,
       logo: brand.logo || undefined,
     });
-    const schemaOffers = isElectrifiedHub
+    const schemaOffers = isPreliminaryReview ? undefined : isElectrifiedHub
       ? getServicesForBrand(serviceProfileSlug).map(({ serviceSlug, label }) => `${brand.name} ${getElectrifiedServiceLabel(brand.slug, serviceSlug, isArabic) ?? (isArabic ? arBrandServiceNames[serviceSlug] ?? label : label)}`)
       : r1Content ? r1Content.services.map((service) => service.title) : serviceSprintBrand && (isArabic || brand.slug === 'volkswagen-service-dubai')
       ? getSprintServices(brand.slug, isArabic).map((service) => service.title)
@@ -541,7 +569,7 @@ const BrandPage = () => {
       brand.faqs.map((f) => ({ question: f.q, answer: f.a })),
     );
     return pageGraph([webPage, breadcrumb, brandEntity, svc, ...(faq ? [faq] : [])]);
-  }, [brand, isArabic, isEnglishPorscheHub, isEnglishAstonHub, isEnglishAudiHub, isEnglishBentleyHub, isEnglishBmwHub, isEnglishFerrariHub, isEnglishLamborghiniHub, isEnglishMclarenHub, isEnglishRollsRoyceHub, isEnglishRoxHub, priorityBrandSeo, serviceSprintBrand, sourceBrand, mercedesCampaign, r1Content, parentContent, isElectrifiedHub, serviceProfileSlug]);
+  }, [brand, isArabic, isEnglishPorscheHub, isEnglishAstonHub, isEnglishAudiHub, isEnglishBentleyHub, isEnglishBmwHub, isEnglishFerrariHub, isEnglishLamborghiniHub, isEnglishMclarenHub, isEnglishRollsRoyceHub, isEnglishRoxHub, priorityBrandSeo, serviceSprintBrand, sourceBrand, mercedesCampaign, r1Content, parentContent, isElectrifiedHub, isPreliminaryReview, optimization, serviceProfileSlug]);
 
   const isMercedesServiceHub = brand?.slug === 'mercedes-benz-service-dubai';
   const isPorscheServiceHub = brand?.slug === 'porsche-service-dubai';
@@ -553,12 +581,12 @@ const BrandPage = () => {
   const specialistHubDescription = r1Content?.description ?? parentContent?.description ?? prioritySeo?.description ?? (isMercedesServiceHub ? MERCEDES_META_DESCRIPTION : isRangeRoverServiceHub ? RANGE_ROVER_META_DESCRIPTION : isDefenderServiceHub ? DEFENDER_META_DESCRIPTION : undefined);
 
   useSeo({
-    title: brand
+    title: optimization?.title ?? (brand
       ? r1Content?.title ?? parentContent?.title ?? (isArabic ? isPorscheServiceHub ? 'صيانة وإصلاح بورشه في دبي | ديجي-تك القوز' : isMercedesServiceHub ? mercedesCampaign.title : `إصلاح وصيانة ${serviceSprintBrand?.arabicName ?? brand.name} في دبي | مركز ديجي-تك` : specialistHubTitle ?? `${brand.name} Repair Dubai | Digi-Tec`)
-      : 'Brand Service in Dubai | Digi-Tec Performance Centre',
-    description: brand
+      : 'Brand Service in Dubai | Digi-Tec Performance Centre'),
+    description: optimization?.description ?? (brand
       ? r1Content?.description ?? parentContent?.description ?? (isArabic ? isPorscheServiceHub ? 'صيانة وإصلاح بورشه في القوز، دبي. ناقش الصيانة وتشخيص PIWIS 3 وناقل الحركة والفرامل والتعليق. تُؤكد الوظائف ونطاق الفحص حسب السيارة.' : isMercedesServiceHub ? mercedesCampaign.description : serviceSprintBrand ? `صيانة وإصلاح ${serviceSprintBrand.arabicName} في القوز، دبي. ناقش الصيانة والتشخيص والأعطال الميكانيكية والكهربائية مع ديجي-تك لتأكيد نطاق الفحص وطلب موعد.` : `إصلاح وصيانة ${brand.name} في دبي: تشخيص وصيانة وفرامل وناقل حركة وتعليق وتكييف مع قطع بالمواصفات المناسبة لدى مركز ديجي-تك.` : specialistHubDescription ?? `Specialist ${brand.name} repair and service in Dubai: diagnostics, maintenance, brakes, transmission, suspension and AC at Digi-Tec, Al Quoz.`)
-      : 'Expert luxury car maintenance, diagnostics, and performance tuning in Dubai at Digi-Tec Performance Centre.',
+      : 'Expert luxury car maintenance, diagnostics, and performance tuning in Dubai at Digi-Tec Performance Centre.'),
     canonical: brand ? `https://digitecme.com${isArabic ? '/ar' : ''}/brands/${brand.slug}` : `https://digitecme.com${isArabic ? '/ar' : '/'}`,
     ogImage: priorityBrandSeo?.heroImage
       ? `https://digitecme.com${priorityBrandSeo.heroImage}`
@@ -566,8 +594,8 @@ const BrandPage = () => {
     ogImageAlt: priorityBrandSeo?.heroImageAlt ?? (isMercedesServiceHub ? 'Mercedes-AMG engine bay' : undefined),
     ogImageWidth: priorityBrandSeo?.heroImageWidth,
     ogImageHeight: priorityBrandSeo?.heroImageHeight,
-    ogTitle: isArabic && isMercedesServiceHub ? undefined : specialistHubTitle,
-    ogDescription: isArabic && isMercedesServiceHub ? undefined : specialistHubDescription,
+    ogTitle: optimization?.title ?? (isArabic && isMercedesServiceHub ? undefined : specialistHubTitle),
+    ogDescription: optimization?.description ?? (isArabic && isMercedesServiceHub ? undefined : specialistHubDescription),
     noindex: !brand,
     jsonLd: brandJsonLd,
   });
@@ -589,7 +617,7 @@ const BrandPage = () => {
     : brands)
     .filter((b) => b.slug !== brand.slug)
     .slice(0, 12);
-  const relatedServices = (isTeslaHub ? brand.relatedServices.filter((service) => service === 'brake-repair-dubai' || service === 'car-ac-repair-dubai') : brand.relatedServices)
+  const relatedServices = (isPreliminaryReview ? [] : isTeslaHub ? brand.relatedServices.filter((service) => service === 'brake-repair-dubai' || service === 'car-ac-repair-dubai') : brand.relatedServices)
     .map((s) => getServiceBySlug(s))
     .filter((s): s is NonNullable<ReturnType<typeof getServiceBySlug>> => Boolean(s));
   const seoCopy = parentContent ? {
@@ -601,15 +629,19 @@ const BrandPage = () => {
   } : isArabic && isMercedesServiceHub ? MERCEDES_ARABIC_SEO_COPY : isArabic ? {
     intro: `ديجي-تك مركز مستقل ومتخصص في خدمة ${brand.name} في دبي. نجمع بين التشخيص المتقدم والقطع المناسبة والفنيين ذوي الخبرة لتقديم صيانة وإصلاح واضحين من ورشتنا في القوز.`,
     dubai: `تضع حرارة الإمارات ضغطاً إضافياً على التبريد والزيوت والبطارية والمطاط والتكييف. لذلك نفحص سيارات ${brand.name} مع مراعاة ظروف دبي وطريقة الاستخدام الفعلية.`,
-    expertise: isElectrifiedHub ? powertrainScope : serviceSprintBrand ? `يُحدد نطاق فحص سيارات ${brand.name} من الطراز وسنة الصنع والتجهيزات والأعراض. تُؤكد إجراءات الإصلاح ووظائف إعادة الضبط أو المعايرة أو البرمجة المتاحة للسيارة قبل عرض السعر؛ ويُشرح العمل المقترح قبل الموافقة.` : `تشمل خبرتنا بسيارات ${brand.name} الصيانة والتشخيص والمحرك وناقل الحركة والتعليق والفرامل والكهرباء والتكييف، مع المعايرة والاختبار بعد الإصلاح.`,
+    expertise: isElectrifiedHub ? powertrainScope : variantScope ?? (isPreliminaryReview ? preliminaryScope : serviceSprintBrand ? `يُحدد نطاق فحص سيارات ${brand.name} من الطراز وسنة الصنع والتجهيزات والأعراض. تُؤكد إجراءات الإصلاح ووظائف إعادة الضبط أو المعايرة أو البرمجة المتاحة للسيارة قبل عرض السعر؛ ويُشرح العمل المقترح قبل الموافقة.` : `تشمل خبرتنا بسيارات ${brand.name} الصيانة والتشخيص والمحرك وناقل الحركة والتعليق والفرامل والكهرباء والتكييف، وتختلف الفحوص المتاحة حسب التجهيزات.`),
     parts: `يحدد عرض السعر القطع والسوائل المقترحة قبل الموافقة. قد تشمل الخيارات قطعاً أصلية أو من مورّد مطابق أو بديلاً مناسباً يوافق عليه المالك بحسب الإصلاح والتوفر.`,
     cta: `لحجز خدمة ${brand.name} في دبي، اتصل على +971 4 340 2223 أو أرسل رسالة واتساب أو استخدم نموذج الحجز في هذه الصفحة.`,
   } : isMercedesServiceHub ? MERCEDES_SEO_COPY : isRangeRoverServiceHub ? RANGE_ROVER_SEO_COPY : isDefenderServiceHub ? DEFENDER_SEO_COPY : getBrandSeoCopy(brand);
-  const standardServices = isArabic ? arBrandServices : SERVICES;
-  const displayedServices = isElectrifiedHub
-    ? standardServices.map((service, index) => index === 1 ? { ...service, description: powertrainScope } : service)
+  const standardServices = isArabic ? arBrandServices.map((service, index) => index === 4 ? {
+    ...service,
+    description: 'نراجع نتائج قراءة الأعطال والفحص الكهربائي. يتوقف توفر وظائف البرمجة أو التهيئة على رقم الهيكل والوحدة.',
+  } : service) : SERVICES;
+  const mechanicalScope = isElectrifiedHub ? powertrainScope : variantScope;
+  const displayedServices = mechanicalScope
+    ? standardServices.map((service, index) => index === 1 ? { ...service, description: mechanicalScope } : service)
     : standardServices;
-  const brandServices = getServicesForBrand(serviceProfileSlug);
+  const brandServices = isPreliminaryReview ? [] : getServicesForBrand(serviceProfileSlug);
   const profile = BRAND_PROFILES[serviceProfileSlug];
   const models = BRAND_MODELS[brand.slug] ?? profile?.models ?? [];
   const getServicePath = (serviceSlug: string) =>
@@ -650,7 +682,20 @@ const BrandPage = () => {
 
   // These two existing hubs share SEO plumbing while retaining their own
   // bilingual content, service directory and visual treatment.
-  if (r1Content) return <R1HubPage content={r1Content} isArabic={isArabic} />;
+  const editorial = optimization && (
+    <ServiceOptimizationContent copy={{ ...optimization, intro: undefined }} standalone brand />
+  );
+  if (r1Content) {
+    return (
+      <R1HubPage
+        content={r1Content}
+        isArabic={isArabic}
+        heading={optimization?.heading}
+        intro={optimization?.intro}
+        editorial={editorial}
+      />
+    );
+  }
 
   return (
     <div
@@ -705,14 +750,14 @@ const BrandPage = () => {
                   )}
                 </div>
                 <span className="brand-hero__kicker home-kicker">
-                  {brand.specialization}
+                  {isPreliminaryReview ? (isArabic ? 'مراجعة أولية قبل الحجز' : 'Preliminary vehicle review') : brand.specialization}
                 </span>
               </div>
               <h1 className="brand-hero__title mb-5 max-w-4xl text-[clamp(2.75rem,5vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.05em]">
-                {isMercedesServiceHub ? mercedesCampaign.h1 : isArabic && serviceSprintBrand ? <>إصلاح وصيانة <span className="text-white/62">{serviceSprintBrand.arabicName} في دبي</span></> : <>{isEnglishRoxHub ? 'ROX 01' : brand.name} <span className="text-white/62">{isArabic ? 'للإصلاح والصيانة في دبي' : isEnglishBmwHub || isFerrari || isEnglishMclarenHub || isEnglishLamborghiniHub || isEnglishRollsRoyceHub || isEnglishAudiHub || isEnglishBentleyHub || isEnglishAstonHub || isEnglishRoxHub ? 'Service & Repair Dubai' : 'Repair & Service Dubai'}</span></>}
+                {optimization?.heading ?? (isMercedesServiceHub ? mercedesCampaign.h1 : isArabic && serviceSprintBrand ? <>إصلاح وصيانة <span className="text-white/62">{serviceSprintBrand.arabicName} في دبي</span></> : <>{isEnglishRoxHub ? 'ROX 01' : brand.name} <span className="text-white/62">{isArabic ? 'للإصلاح والصيانة في دبي' : isEnglishBmwHub || isFerrari || isEnglishMclarenHub || isEnglishLamborghiniHub || isEnglishRollsRoyceHub || isEnglishAudiHub || isEnglishBentleyHub || isEnglishAstonHub || isEnglishRoxHub ? 'Service & Repair Dubai' : 'Repair & Service Dubai'}</span></>)}
               </h1>
               <p className="brand-hero__intro mb-8 max-w-2xl text-base leading-8 text-white/62 sm:text-lg">
-                {brand.intro}
+                {optimization?.intro ?? brand.intro}
               </p>
               <div className={isEnglishBmwHub ? 'brand-hero__actions flex flex-col flex-wrap gap-3 sm:gap-4 xl:flex-row' : 'brand-hero__actions flex flex-col sm:flex-row gap-3 sm:gap-4'}>
                 <a
@@ -934,7 +979,7 @@ const BrandPage = () => {
       )}
 
       {/* Services */}
-      {serviceSprintBrand && (isArabic || brand.slug === 'volkswagen-service-dubai') ? <BrandServiceScope slug={brand.slug} isArabic={isArabic} /> : isEnglishPorscheHub ? <PorscheHubSections /> : isEnglishAstonHub ? <AstonMartinHubSections /> : isEnglishAudiHub ? <AudiHubSections /> : isEnglishBentleyHub ? <BentleyHubSections /> : isEnglishRoxHub ? <RoxHubSections /> : isEnglishMclarenHub ? <MclarenHubSections /> : isEnglishLamborghiniHub ? <LamborghiniHubSections /> : isEnglishRollsRoyceHub ? <RollsRoyceHubSections /> : isEnglishBmwHub ? <BmwCoreServices /> : isFerrari && !isArabic ? null : (
+      {!isPreliminaryReview && (serviceSprintBrand && (isArabic || brand.slug === 'volkswagen-service-dubai') ? <BrandServiceScope slug={brand.slug} isArabic={isArabic} /> : isEnglishPorscheHub ? <PorscheHubSections /> : isEnglishAstonHub ? <AstonMartinHubSections /> : isEnglishAudiHub ? <AudiHubSections /> : isEnglishBentleyHub ? <BentleyHubSections /> : isEnglishRoxHub ? <RoxHubSections /> : isEnglishMclarenHub ? <MclarenHubSections /> : isEnglishLamborghiniHub ? <LamborghiniHubSections /> : isEnglishRollsRoyceHub ? <RollsRoyceHubSections /> : isEnglishBmwHub ? <BmwCoreServices /> : isFerrari && !isArabic ? null : (
       <section id={isPorscheServiceHub && !isArabic ? 'porsche-services' : isMercedesServiceHub && !isArabic ? 'mercedes-services' : undefined} className={`brand-section brand-section--services ${isMercedesServiceHub && !isArabic ? 'scroll-mt-[10rem]' : 'scroll-mt-24'} py-12 sm:py-20 bg-black border-t border-white/5`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="brand-section-heading text-center mb-10 sm:mb-14">
@@ -942,7 +987,7 @@ const BrandPage = () => {
               {isArabic ? <>خدمات <span className="text-burnt-orange">{brand.name}</span></> : isMercedesServiceHub ? <>Additional Mercedes <span className="text-burnt-orange">Repair & Diagnostic Services</span></> : isPorscheServiceHub ? <>Porsche <span className="text-burnt-orange">Service & Repair</span> in Dubai</> : <>Our <span className="text-burnt-orange">{brand.name}</span> Services</>}
             </h2>
             <p className="text-gray-300 max-w-3xl mx-auto text-sm sm:text-lg">
-              {isElectrifiedHub ? powertrainScope : parentContent ? isArabic ? 'ناقش الصيانة أو العطل لتأكيد الفحص والقطع والعمل المتاح لسيارتك.' : 'Discuss the maintenance or concern to confirm the available inspection, parts and work for your vehicle.' : isArabic ? `عناية متكاملة بسيارات ${brand.name}، من الصيانة الدورية إلى الإصلاحات المتقدمة.` : isMercedesServiceHub ? 'A warning, leak or change in how the car drives needs its own assessment. Use the relevant repair or diagnostic page below; these investigations are separate from scheduled servicing unless included in the agreed quotation.' : isPorscheServiceHub ? 'Choose the concern or scheduled work for your Porsche. The service directory above links to the relevant inspection scope, while model, system and symptom guides explain what may change the decision.' : `Comprehensive care for every ${brand.name}, from routine maintenance to advanced performance work.`}
+              {mechanicalScope ?? (isPreliminaryReview ? preliminaryScope : parentContent ? isArabic ? 'ناقش الصيانة أو العطل لتأكيد الفحص والقطع والعمل المتاح لسيارتك.' : 'Discuss the maintenance or concern to confirm the available inspection, parts and work for your vehicle.' : isArabic ? `عناية متكاملة بسيارات ${brand.name}، من الصيانة الدورية إلى الإصلاحات المتقدمة.` : isMercedesServiceHub ? 'A warning, leak or change in how the car drives needs its own assessment. Use the relevant repair or diagnostic page below; these investigations are separate from scheduled servicing unless included in the agreed quotation.' : isPorscheServiceHub ? 'Choose the concern or scheduled work for your Porsche. The service directory above links to the relevant inspection scope, while model, system and symptom guides explain what may change the decision.' : `Discuss ${brand.name} maintenance or repair in Al Quoz. Inspection findings, parts availability and the fitted systems guide the agreed work.`)}
             </p>
           </div>
           <div className="brand-services-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -973,7 +1018,7 @@ const BrandPage = () => {
         </div>
       </section>
 
-      )}
+      ))}
 
       {isEnglishJetourHub && (
         <section className="brand-section border-t border-white/5 bg-charcoal/30 py-12 sm:py-16">
@@ -1006,7 +1051,7 @@ const BrandPage = () => {
           </div>
         </section>
       )}
-      {profile && !isEnglishPorscheHub && !isEnglishBmwHub && !isEnglishAudiHub && !isEnglishBentleyHub && !isEnglishAstonHub && !isEnglishMclarenHub && !isEnglishLamborghiniHub && !isEnglishRollsRoyceHub && !isEnglishRoxHub && (
+      {!isPreliminaryReview && profile && !isEnglishPorscheHub && !isEnglishBmwHub && !isEnglishAudiHub && !isEnglishBentleyHub && !isEnglishAstonHub && !isEnglishMclarenHub && !isEnglishLamborghiniHub && !isEnglishRollsRoyceHub && !isEnglishRoxHub && (
         <section className="brand-section brand-section--capability py-12 sm:py-20 bg-gradient-to-br from-charcoal/40 to-black border-t border-white/5">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="brand-section-heading text-center mb-8 sm:mb-12">
@@ -1020,11 +1065,11 @@ const BrandPage = () => {
             <div className="brand-capability-grid grid sm:grid-cols-3 gap-4 sm:gap-6">
               <div className="card-premium rounded-2xl p-5 sm:p-6">
                 <h3 className="text-lg font-bold text-off-white mb-3">{isArabic ? 'منصة التشخيص' : 'Diagnostic platform'}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{isArabic ? isPorsche ? 'تتوفر لدى ديجي-تك قدرة التشخيص PIWIS 3 لسيارات Porsche. تعتمد قراءة الوحدات والبيانات الحية ووظائف الترميز والبرمجة على الطراز والجيل والوحدة وإمكانية الوصول؛ نؤكد النطاق قبل إدراجه في عرض السعر.' : isB9Brand ? `يتم تأكيد إمكانات الفحص والخدمة المتاحة لسيارة ${brand.name} المحددة قبل عرض السعر. لا نفترض توفر برمجة الوحدات أو أعمال الجهد العالي.` : `يتم تأكيد توافق الفحص وقراءة البيانات وأي برمجة أو إعادة ضبط مطلوبة لسيارة ${brand.name} المحددة قبل إدراجها في عرض السعر.` : isB9Brand ? `${profile.diagnosticTool}. The available inspection and repair scope is confirmed for the exact vehicle; module programming and high-voltage work are not assumed.` : `${profile.diagnosticTool}. Compatible fault tracing, live data, coding, programming and service-reset functions are confirmed for the exact vehicle and required module before quotation.`}</p>
+                <p className="text-gray-400 text-sm leading-relaxed">{isArabic ? isPorsche ? 'تتوفر لدى ديجي-تك قدرة التشخيص PIWIS 3 لسيارات Porsche. تعتمد قراءة الوحدات والبيانات الحية ووظائف الترميز والبرمجة على الطراز والجيل والوحدة وإمكانية الوصول؛ نؤكد النطاق قبل إدراجه في عرض السعر.' : isB9Brand ? `يتم تأكيد إمكانات الفحص والخدمة المتاحة لسيارة ${brand.name} المحددة قبل عرض السعر. لا نفترض توفر برمجة الوحدات أو أعمال الجهد العالي.` : `يتم تأكيد توافق الفحص وقراءة البيانات وأي برمجة أو إعادة ضبط مطلوبة لسيارة ${brand.name} المحددة قبل إدراجها في عرض السعر.` : platformAccessNeedsReview ? 'The workshop confirms which diagnostic, calibration and programming functions are available for the specific vehicle before quoting.' : isB9Brand ? `${profile.diagnosticTool}. The available inspection and repair scope is confirmed for the exact vehicle; module programming and high-voltage work are not assumed.` : `${profile.diagnosticTool}. Compatible fault tracing, live data, coding, programming and service-reset functions are confirmed for the exact vehicle and required module before quotation.`}</p>
               </div>
               <div className="card-premium rounded-2xl p-5 sm:p-6">
                 <h3 className="text-lg font-bold text-off-white mb-3">{isArabic ? 'الأنظمة الأساسية' : 'Core systems'}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{isArabic ? isElectrifiedHub ? powertrainScope : isB9Brand ? `تختلف الأنظمة بحسب الطراز والمواصفات. نحدد نطاق الفحص والخدمة المناسب لسيارة ${brand.name} المحددة قبل العمل.` : `المحرك وناقل الحركة ونظام التعليق والأنظمة الإلكترونية الخاصة بطرازات ${brand.name}.` : <>{profile.transmissionName} • {profile.suspensionType} • {profile.engineFamily}</>}</p>
+                <p className="text-gray-400 text-sm leading-relaxed">{isArabic ? mechanicalScope ?? (isB9Brand ? `تختلف الأنظمة بحسب الطراز والمواصفات. نحدد نطاق الفحص والخدمة المناسب لسيارة ${brand.name} المحددة قبل العمل.` : `المحرك وناقل الحركة ونظام التعليق والأنظمة الإلكترونية الخاصة بطرازات ${brand.name}.`) : mechanicalScope ?? (brand.slug === 'subaru-service-dubai' ? 'The BRZ is rear-wheel drive. Identify the exact model and gearbox before investigating transmission or drivetrain symptoms on other Subaru models.' : <>{profile.transmissionName} • {profile.suspensionType} • {profile.engineFamily}</>)}</p>
               </div>
               <div className="card-premium rounded-2xl p-5 sm:p-6">
                 <h3 className="text-lg font-bold text-off-white mb-3">{isArabic ? 'عناية تناسب دبي' : 'Dubai-focused care'}</h3>
@@ -1293,6 +1338,8 @@ const BrandPage = () => {
         </section>
       )}
 
+      {editorial}
+
       {/* Why Choose */}
       {!isEnglishPorscheHub && !isEnglishBmwHub && !isEnglishAudiHub && !isEnglishBentleyHub && !isEnglishAstonHub && !isEnglishMclarenHub && !isEnglishLamborghiniHub && !isEnglishRollsRoyceHub && !isEnglishRoxHub && (
       <section className="brand-section brand-section--reasons py-12 sm:py-20 bg-gradient-to-br from-charcoal/40 to-black">
@@ -1302,7 +1349,7 @@ const BrandPage = () => {
               {isArabic ? <>لماذا يختار ملاك {brand.name} <span className="text-burnt-orange">D</span>IGI-TEC؟</> : isMercedesServiceHub ? <>Why Choose Digi-Tec as Your <span className="text-burnt-orange">Mercedes Workshop</span> in Dubai?</> : <>Why {brand.name} Owners Choose <span className="text-burnt-orange">D</span>igi-Tec</>}
             </h2>
             <p className="text-gray-400 max-w-2xl mx-auto text-sm sm:text-base">
-              {isArabic ? `خبرة فنية فعلية بأنظمة ${brand.name} وخدمة مصممة للسيارة، لا حلول عامة.` : isMercedesServiceHub ? 'The right Mercedes specialist should be able to explain the diagnostic evidence, fitted systems, parts options and repair plan before asking you to approve the work.' : `Real technical depth on the systems that define your ${brand.name}, not generic service copy.`}
+              {isPreliminaryReview ? preliminaryScope : isArabic ? `تُراجع حالة ${brand.name} وتجهيزاتها قبل تحديد نطاق الفحص أو العمل.` : isMercedesServiceHub ? 'The right Mercedes specialist should be able to explain the diagnostic evidence, fitted systems, parts options and repair plan before asking you to approve the work.' : `The workshop reviews your ${brand.name} and its fitted systems before proposing inspection or work.`}
             </p>
           </div>
           <div className="brand-reasons-grid grid sm:grid-cols-2 gap-4 sm:gap-5">
@@ -1332,7 +1379,7 @@ const BrandPage = () => {
                 {isArabic ? <>{brand.name} <span className="text-burnt-orange">للإصلاح في دبي</span> — جميع الخدمات</> : isMercedesServiceHub ? <>Mercedes <span className="text-burnt-orange">Repair Services</span> in Dubai</> : <>{brand.name} <span className="text-burnt-orange">Repair Dubai</span> — Every Service</>}
               </h2>
               <p className="text-gray-400 max-w-2xl mx-auto text-sm sm:text-base">
-                {isElectrifiedHub ? powertrainScope : isArabic ? `اختر صفحة إصلاح ${brand.name} أو تغيير الزيت أو إصلاح الفرامل لمراجعة المعلومات العامة، ثم تواصل معنا لتأكيد نطاق الخدمة المتاح لسيارتك.` : isMercedesServiceHub ? 'Choose the service that matches your concern to review warning signs, inspection steps, quote inputs and booking options.' : `Choose a ${brand.name} repair, oil-change or brake page for general guidance, then contact the workshop to confirm the available scope for your exact vehicle.`}
+                {mechanicalScope ?? (isArabic ? `اختر صفحة إصلاح ${brand.name} أو تغيير الزيت أو إصلاح الفرامل لمراجعة المعلومات العامة، ثم تواصل معنا لتأكيد نطاق الخدمة المتاح لسيارتك.` : isMercedesServiceHub ? 'Choose the service that matches your concern to review warning signs, inspection steps, quote inputs and booking options.' : `Choose a ${brand.name} repair, oil-change or brake page for general guidance, then contact the workshop to confirm the available scope for your exact vehicle.`)}
               </p>
             </div>
             <div className="brand-directory-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
@@ -1373,10 +1420,10 @@ const BrandPage = () => {
               </div>
               {!isTeslaHub && <div>
                 <h3 className="text-xl sm:text-2xl font-bold text-off-white mb-2">
-                  {isBydHub ? (isArabic ? 'زيت محرك طراز BYD الهجين' : 'BYD Hybrid Engine Oil Service') : isArabic ? `تغيير زيت ${brand.name} في دبي` : `${brand.name} Oil Change Dubai`}
+                  {isRoxHub ? (isArabic ? 'زيت محرك مولد المدى في روكس 01' : 'ROX 01 range-extender engine oil') : isBydHub ? (isArabic ? 'زيت محرك طراز BYD الهجين' : 'BYD Hybrid Engine Oil Service') : isArabic ? `تغيير زيت ${brand.name} في دبي` : `${brand.name} Oil Change Dubai`}
                 </h3>
                 <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
-                  {isBydHub ? powertrainScope : isArabic ? `يتم تأكيد مواصفة الزيت والفلتر حسب طراز ${brand.name} والمحرك. وقد يشمل نطاق الخدمة المتفق عليه فحوصاً إضافية وإعادة ضبط المؤشر عند الحاجة.` : `The oil and filter specification is confirmed for the exact ${brand.name} model and engine. The agreed service scope may include additional checks and a service-indicator reset where applicable.`}
+                  {(isBydHub ? powertrainScope : variantScope) ?? (isArabic ? `يتم تأكيد مواصفة الزيت والفلتر حسب طراز ${brand.name} والمحرك. وقد يشمل نطاق الخدمة المتفق عليه فحوصاً إضافية وإعادة ضبط المؤشر عند الحاجة.` : `The oil and filter specification is confirmed for the exact ${brand.name} model and engine. The agreed service scope may include additional checks and a service-indicator reset where applicable.`)}
                 </p>
               </div>}
               <div>
@@ -1720,4 +1767,11 @@ const BrandPage = () => {
   );
 };
 
-export default BrandPage;
+export default function BrandPage() {
+  const { slug } = useParams<{ slug: string }>();
+  return (
+    <BrandEditorialBoundary slug={slug}>
+      {copy => <BrandHub slug={slug} optimization={copy} />}
+    </BrandEditorialBoundary>
+  );
+}
