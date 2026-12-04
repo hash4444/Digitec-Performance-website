@@ -1,23 +1,25 @@
 import { defineTool } from "@lovable.dev/mcp-js";
+import { publicWorkshopIdentity } from "../../public-workshop-identity";
 
 export default defineTool({
   name: "get_contact_info",
   title: "Get contact info",
   description:
-    "Return Digitec Performance Center contact details: phone, WhatsApp, email, address, and website.",
+    "Return Digi-Tec Performance Center public contact details: phone, WhatsApp, email, address, and website.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: () => {
+    const workshop = publicWorkshopIdentity;
     const info = {
-      business: "Digi-Tec Performance Center",
-      established: 2002,
-      phone: "+971 4 340 2223",
-      whatsapp: "+971 4 340 2223",
-      whatsapp_link: "https://wa.me/97143402223",
-      website: "https://digitecme.com",
-      email: "info@digitecme.com",
-      address: "Al Quoz Industrial Area 3, Dubai, UAE",
-      service_area: "Dubai",
+      business: workshop.name,
+      established: workshop.establishedYear,
+      phone: workshop.phone,
+      whatsapp: workshop.phone,
+      whatsapp_link: workshop.whatsapp,
+      website: workshop.website,
+      email: workshop.email,
+      address: workshop.address,
+      service_area: workshop.city,
       specialization:
         "Independent workshop for vehicle inspection, maintenance, mechanical and electrical repair, body work, and vehicle-specific performance-project consultation. Confirm coverage for the exact vehicle and requested work.",
     };

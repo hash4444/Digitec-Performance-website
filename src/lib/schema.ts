@@ -6,13 +6,13 @@
  * same business and vehicle-brand nodes without publishing duplicate claims.
  */
 
-export const SITE_URL = 'https://digitecme.com';
+import { publicWorkshopIdentity } from '@/lib/public-workshop-identity';
+
+export const SITE_URL = publicWorkshopIdentity.website;
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/images/hero-bg.png`;
 
 export const IDS = {
-  organization: `${SITE_URL}/#organization`,
-  business: `${SITE_URL}/#business`,
-  website: `${SITE_URL}/#website`,
+  ...publicWorkshopIdentity.ids,
   logo: `${SITE_URL}/#logo`,
   serviceCatalog: `${SITE_URL}/#service-catalog`,
 } as const;
@@ -144,6 +144,7 @@ export function buildWebPage(opts: {
   datePublished?: string;
   dateModified?: string;
   mainEntityId?: string;
+  significantLinks?: readonly string[];
 }): Entity {
   const {
     name,
@@ -154,6 +155,7 @@ export function buildWebPage(opts: {
     datePublished,
     dateModified,
     mainEntityId,
+    significantLinks,
   } = opts;
   const url = absoluteUrl(opts.url);
   return {
@@ -166,6 +168,7 @@ export function buildWebPage(opts: {
     publisher: organizationRef,
     about: businessRef,
     ...(mainEntityId ? { mainEntity: { '@id': mainEntityId } } : {}),
+    ...(significantLinks?.length ? { significantLink: significantLinks.map(absoluteUrl) } : {}),
     ...(breadcrumbId ? { breadcrumb: { '@id': breadcrumbId } } : {}),
     ...(primaryImage
       ? {

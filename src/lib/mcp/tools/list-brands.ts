@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
+import { publicWorkshopIdentity } from "../../public-workshop-identity";
 
-const SITE = "https://digitecme.com";
+const SITE = publicWorkshopIdentity.website;
 
 const brands = [
   { name: "Mercedes-Benz", slug: "mercedes-benz-service-dubai" },
@@ -21,7 +22,7 @@ const brands = [
 export default defineTool({
   name: "list_brands",
   title: "List published brand pages",
-  description: "List Digi-Tec Performance Center brand pages for Dubai. A listed page does not guarantee coverage for every model or function.",
+  description: "List selected Digi-Tec Performance Center brand pages for Dubai. Use the brand directory for the full published website list. Confirm scope for the exact model and operation with the workshop.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: () => {
@@ -30,7 +31,7 @@ export default defineTool({
       content: [{ type: "text", text: JSON.stringify(items, null, 2) }],
       structuredContent: {
         count: items.length,
-        note: "Confirm coverage for the exact VIN, model, year and requested work before booking.",
+        note: `Selected published pages. See ${SITE}/brands for the complete website directory. Confirm the exact model, year and requested work with the workshop. Rare-platform enquiries may be limited to preliminary assessment.`,
         brands: items,
       },
     };

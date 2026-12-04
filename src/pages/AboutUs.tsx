@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSeo } from '@/hooks/use-seo';
 import { buildBreadcrumb, buildWebPage, businessRef, pageGraph } from '@/lib/schema';
+import { publicWorkshopIdentity as workshop } from '@/lib/public-workshop-identity';
 import Header from '@/components/Header';
 import { AnswerBlock } from '@/components/AnswerBlock';
 import { WhyChooseUs } from '@/components/WhyChooseUs';
@@ -29,24 +30,29 @@ const rangeRoverVogueWorkshop = '/images/range-rover-vogue-service-a-workshop.we
 
 const AboutUs = () => {
   const { isArabic } = useLocale();
-  const url = `https://digitecme.com${isArabic ? '/ar' : ''}/about`;
+  const prefix = isArabic ? '/ar' : '';
+  const url = `${workshop.website}${prefix}/about`;
+  const introduction = isArabic
+    ? `ديجي-تك ورشة سيارات مستقلة متعددة العلامات في ${workshop.addressAr}. تأسست عام ${workshop.establishedYear} وتستقبل استفسارات الفحص والصيانة والإصلاح حسب الطراز والتجهيزات.`
+    : `${workshop.name} is an independent multi-brand car workshop in ${workshop.address}. Established in ${workshop.establishedYear}, it assesses maintenance and repair enquiries for the exact vehicle and its fitted systems.`;
   const aboutGraph = React.useMemo(
     () =>
       pageGraph([
         buildWebPage({
           url,
           name: isArabic ? 'عن مركز ديجي-تك | ورشة سيارات في دبي' : 'About Digitec Performance Center | Car Workshop in Dubai',
-          description: isArabic ? 'ديجي-تك ورشة سيارات مستقلة في القوز بدبي، تأسست عام 2002 وتعرض خدمات الفحص والصيانة والإصلاح وأعمال الهيكل واستشارات مشاريع الأداء.' : 'Digi-Tec Performance Center is an independent workshop in Al Quoz, Dubai, established in 2002, with inspection, maintenance, repair, bodywork and performance-project consultation services.',
+          description: introduction,
           type: 'AboutPage',
           breadcrumbId: `${url}#breadcrumb`,
           mainEntityId: businessRef['@id'],
+          significantLinks: [`${prefix}/services`, `${prefix}/brands`],
         }),
         buildBreadcrumb(url, [
           { name: isArabic ? 'الرئيسية' : 'Home', url: `https://digitecme.com${isArabic ? '/ar' : '/'}` },
           { name: isArabic ? 'من نحن' : 'About', url },
         ]),
       ]),
-    [isArabic, url],
+    [introduction, isArabic, prefix, url],
   );
 
   useSeo({
@@ -64,7 +70,7 @@ const AboutUs = () => {
       <PageIntro
         eyebrow={isArabic ? 'من نحن' : 'Who We Are'}
         title={isArabic ? <>عن <span className="text-burnt-orange">D</span>IGI-TEC</> : <>About <span className="text-burnt-orange">D</span>IGI-TEC</>}
-        description={isArabic ? 'ورشة سيارات مستقلة في دبي منذ عام 2002، لخدمات الفحص والصيانة والإصلاح للسيارات الألمانية والفاخرة وعالية الأداء والكهربائية.' : 'An independent Dubai car workshop established in 2002, offering inspection, maintenance and repair services for German, luxury, performance and electric vehicles.'}
+        description={introduction}
       />
       <AnswerBlock
         question={isArabic ? 'لماذا يختار الملاك ديجي-تك في دبي؟' : 'Why do owners choose Digi-Tec in Dubai?'}
@@ -392,9 +398,9 @@ const AboutUs = () => {
           </motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {[
-              { icon: MapPin, title: isArabic ? 'الموقع' : 'Location', text: isArabic ? 'القوز الصناعية 3، دبي' : 'Al Quoz Industrial Area 3, Dubai' },
-              { icon: Phone, title: isArabic ? 'الهاتف' : 'Phone', text: '+971 4 340 2223' },
-              { icon: Mail, title: isArabic ? 'البريد الإلكتروني' : 'Email', text: 'info@digitecme.com' },
+              { icon: MapPin, title: isArabic ? 'الموقع' : 'Location', text: isArabic ? workshop.addressAr : workshop.address },
+              { icon: Phone, title: isArabic ? 'الهاتف والواتساب' : 'Phone and WhatsApp', text: <bdi>{workshop.phone}</bdi> },
+              { icon: Mail, title: isArabic ? 'البريد الإلكتروني' : 'Email', text: <bdi>{workshop.email}</bdi> },
             ].map((item) => (
               <motion.div
                 key={item.title}
@@ -409,6 +415,11 @@ const AboutUs = () => {
               </motion.div>
             ))}
           </div>
+          <p className="mt-6 text-center text-sm leading-relaxed text-white/65">
+            {isArabic
+              ? <>راجع <Link to="/services" className="underline underline-offset-4">خدمات الورشة</Link> أو <Link to="/brands" className="underline underline-offset-4">صفحة علامة سيارتك</Link>. أرسل الطراز والسنة والعطل لتأكيد الفحص المتاح ووقت الزيارة.</>
+              : <>See the <Link to="/services" className="underline underline-offset-4">workshop services</Link> or <Link to="/brands" className="underline underline-offset-4">find your vehicle brand</Link>. Share the model, year and concern to confirm the available assessment and a visit time.</>}
+          </p>
         </div>
       </section>
 

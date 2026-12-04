@@ -3,27 +3,52 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { defineMcp } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineMcp } from "npm:@lovable.dev/mcp-js@0.20.1";
 
 // src/lib/mcp/tools/get-contact-info.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.20.1";
+
+// src/lib/public-workshop-identity.ts
+var website = "https://digitecme.com";
+var publicWorkshopIdentity = {
+  name: "Digi-Tec Performance Center",
+  website,
+  streetAddress: "Al Quoz Industrial Area 3",
+  city: "Dubai",
+  country: "UAE",
+  postalCountry: "AE",
+  address: "Al Quoz Industrial Area 3, Dubai, UAE",
+  addressAr: "\u0627\u0644\u0642\u0648\u0632 \u0627\u0644\u0635\u0646\u0627\u0639\u064A\u0629 3\u060C \u062F\u0628\u064A\u060C \u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062A \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0627\u0644\u0645\u062A\u062D\u062F\u0629",
+  phone: "+971 4 340 2223",
+  whatsapp: "https://wa.me/97143402223",
+  email: "info@digitecme.com",
+  establishedYear: 2002,
+  ids: {
+    organization: `${website}/#organization`,
+    business: `${website}/#business`,
+    website: `${website}/#website`
+  }
+};
+
+// src/lib/mcp/tools/get-contact-info.ts
 var get_contact_info_default = defineTool({
   name: "get_contact_info",
   title: "Get contact info",
-  description: "Return Digitec Performance Center contact details: phone, WhatsApp, email, address, and website.",
+  description: "Return Digi-Tec Performance Center public contact details: phone, WhatsApp, email, address, and website.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: () => {
+    const workshop = publicWorkshopIdentity;
     const info = {
-      business: "Digi-Tec Performance Center",
-      established: 2002,
-      phone: "+971 4 340 2223",
-      whatsapp: "+971 4 340 2223",
-      whatsapp_link: "https://wa.me/97143402223",
-      website: "https://digitecme.com",
-      email: "info@digitecme.com",
-      address: "Al Quoz Industrial Area 3, Dubai, UAE",
-      service_area: "Dubai",
+      business: workshop.name,
+      established: workshop.establishedYear,
+      phone: workshop.phone,
+      whatsapp: workshop.phone,
+      whatsapp_link: workshop.whatsapp,
+      website: workshop.website,
+      email: workshop.email,
+      address: workshop.address,
+      service_area: workshop.city,
       specialization: "Independent workshop for vehicle inspection, maintenance, mechanical and electrical repair, body work, and vehicle-specific performance-project consultation. Confirm coverage for the exact vehicle and requested work."
     };
     return {
@@ -34,9 +59,9 @@ var get_contact_info_default = defineTool({
 });
 
 // src/lib/mcp/tools/list-services.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { z } from "npm:zod@^4.4.3";
-var SITE = "https://digitecme.com";
+var SITE = publicWorkshopIdentity.website;
 var services = [
   { slug: "mercedes-benz-service-dubai", title: "Mercedes-Benz Repair & Service in Dubai", category: "mercedes", path: "/brands/mercedes-benz-service-dubai" },
   { slug: "mercedes-mechanical-repair-dubai", title: "Mercedes Mechanical Repair in Dubai", category: "mercedes" },
@@ -73,7 +98,7 @@ var services = [
 var list_services_default = defineTool2({
   name: "list_services",
   title: "List services",
-  description: "List Digi-Tec Performance Center service pages for Dubai. Optionally filter by category or title. Availability depends on the exact vehicle and requested work.",
+  description: "List selected Digi-Tec Performance Center service pages for Dubai. Optionally filter by category or title. Treat results as published enquiry destinations. Match each operation to the fitted vehicle and confirm workshop scope.",
   inputSchema: {
     category: z.enum(["general", "mercedes", "all"]).optional().describe("Filter by service category. Defaults to all."),
     search: z.string().optional().describe("Case-insensitive substring to match against the service title.")
@@ -87,7 +112,7 @@ var list_services_default = defineTool2({
       content: [{ type: "text", text: JSON.stringify(filtered, null, 2) }],
       structuredContent: {
         count: filtered.length,
-        note: "Confirm compatibility, scope and appointment availability for the exact vehicle before booking.",
+        note: "Confirm compatibility, scope and appointment availability for the exact vehicle. Engine oil, fuel and exhaust work apply only to compatible combustion systems. Battery entries refer to low-voltage enquiries. High-voltage, programming and rebuild capability require separate confirmation.",
         services: filtered
       }
     };
@@ -95,8 +120,8 @@ var list_services_default = defineTool2({
 });
 
 // src/lib/mcp/tools/list-brands.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.20.0";
-var SITE2 = "https://digitecme.com";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.20.1";
+var SITE2 = publicWorkshopIdentity.website;
 var brands = [
   { name: "Mercedes-Benz", slug: "mercedes-benz-service-dubai" },
   { name: "Maybach", slug: "maybach-service-dubai" },
@@ -115,7 +140,7 @@ var brands = [
 var list_brands_default = defineTool3({
   name: "list_brands",
   title: "List published brand pages",
-  description: "List Digi-Tec Performance Center brand pages for Dubai. A listed page does not guarantee coverage for every model or function.",
+  description: "List selected Digi-Tec Performance Center brand pages for Dubai. Use the brand directory for the full published website list. Confirm scope for the exact model and operation with the workshop.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: () => {
@@ -124,7 +149,7 @@ var list_brands_default = defineTool3({
       content: [{ type: "text", text: JSON.stringify(items, null, 2) }],
       structuredContent: {
         count: items.length,
-        note: "Confirm coverage for the exact VIN, model, year and requested work before booking.",
+        note: `Selected published pages. See ${SITE2}/brands for the complete website directory. Confirm the exact model, year and requested work with the workshop. Rare-platform enquiries may be limited to preliminary assessment.`,
         brands: items
       }
     };
@@ -132,30 +157,510 @@ var list_brands_default = defineTool3({
 });
 
 // src/lib/mcp/tools/build-booking-link.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { z as z2 } from "npm:zod@^4.4.3";
+
+// src/lib/seo-registry/policy.ts
+var unsupportedBrandIds = [
+  "toyota",
+  "nissan",
+  "lexus",
+  "infiniti",
+  "mazda",
+  "mitsubishi",
+  "alfa-romeo",
+  "abarth",
+  "fiat",
+  "renault",
+  "lotus",
+  "zeekr",
+  "hongqi"
+];
+var excludedBrands = new Set(unsupportedBrandIds);
+var diagnosticOperations = /* @__PURE__ */ new Set(["inspect", "diagnose"]);
+function isUnsupportedBrand(brandId) {
+  const normalizedId = brandId.normalize("NFKC").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return excludedBrands.has(normalizedId);
+}
+function assessFitment(input) {
+  const powertrain = input.brandId === "tesla" ? "battery-electric" : input.powertrain ?? "unknown";
+  if (!input.brandSupported || isUnsupportedBrand(input.brandId)) return ["not-applicable", "Brand is outside the supported registry."];
+  if (!input.validReferences) return ["not-applicable", "One or more entity references are invalid."];
+  if (input.systemBrandMatches === false) return ["not-applicable", "Manufacturer system is outside this brand association."];
+  if (input.requiresCombustion && powertrain === "battery-electric") return ["not-applicable", "An electric-only vehicle has no combustion system for this operation."];
+  if (input.fitment === "not-applicable") return ["not-applicable", "Existing compatibility evidence excludes this combination."];
+  if (input.requiredTransmission && input.requiredTransmission !== "unknown" && input.fittedTransmission && input.fittedTransmission !== "unknown" && input.requiredTransmission !== input.fittedTransmission) {
+    return ["not-applicable", "The fitted transmission is incompatible with the requested technology."];
+  }
+  if (input.requiresCombustion && (powertrain === "unknown" || powertrain !== "petrol" && powertrain !== "diesel" && !input.combustionSystemVerified)) {
+    return ["powertrain-dependent", "Identify the fitted engine, propulsion architecture and procedure."];
+  }
+  if (input.requiredTransmission && input.requiredTransmission !== "unknown" && (!input.fittedTransmission || input.fittedTransmission === "unknown")) {
+    return ["fitted-system-dependent", "Identify the fitted gearbox and applicable procedure."];
+  }
+  if (input.systemBrandMatches && !input.fittedSystemVerified) {
+    return [input.fitment === "model-dependent" || input.fitment === "generation-dependent" ? input.fitment : "fitted-system-dependent", "Verify the manufacturer system on the exact vehicle."];
+  }
+  return [input.fitment ?? "vin-verification-required", "Use the verified fitment or retain VIN-level review."];
+}
+function isReviewDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = /* @__PURE__ */ new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
+}
+function evaluateRelationship(input) {
+  const [compatibility, reason] = assessFitment(input);
+  if (compatibility === "not-applicable") {
+    return { compatibility, capability: "unsupported", publication: "blocked", eligibleForNewClaims: false, reason };
+  }
+  if (input.highVoltageWork && !input.highVoltageAuthorized) {
+    return { compatibility, capability: "unsupported", publication: "blocked", eligibleForNewClaims: false, reason: "High-voltage work requires separately validated workshop authorization." };
+  }
+  const review = input.workshopDecision;
+  const operationVerified = review?.relationshipId === input.id && !!review.reviewer.trim() && !!review.source.trim() && isReviewDate(review.reviewedOn) && input.operation !== "unspecified" && review.operations.includes(input.operation);
+  const capability = operationVerified ? review.capability : input.publishedClaim ? "existing-published-claim" : "pending-workshop-validation";
+  const eligibleForNewClaims = compatibility === "applicable" && (capability === "confirmed-in-house" || capability === "confirmed-diagnostic-only" && diagnosticOperations.has(input.operation));
+  const publication = input.existingCanonicalPath && input.publishedClaim ? "existing-approved-publication" : eligibleForNewClaims ? "eligible-for-future-optimization" : operationVerified ? "pending-approval" : "research-only";
+  return { compatibility, capability, publication, eligibleForNewClaims, reason };
+}
+
+// src/lib/mcp/enquiry-vehicles.ts
+var enquiryVehicles = [
+  { "id": "mercedes-benz", "name": "Mercedes-Benz", "aliases": ["Mercedes-Benz", "\u0645\u0631\u0633\u064A\u062F\u0633 \u0628\u0646\u0632", "Mercedes", "Mercedes Benz", "Merc", "\u0645\u0631\u0633\u064A\u062F\u0633", "\u0645\u0631\u0633\u064A\u062F\u0633-\u0628\u0646\u0632", "\u0645\u0631\u0633\u062F\u0633"], models: [
+    { "name": "AMG G63", "aliases": ["AMG G63", "G63 AMG", "amg-g63"] },
+    { "name": "G-Class", "aliases": ["G-Class", "g-class"] },
+    { "name": "AMG C63", "aliases": ["AMG C63", "C63 AMG", "amg-c63"] },
+    { "name": "C-Class", "aliases": ["C-Class", "c-class"] },
+    { "name": "AMG E63", "aliases": ["AMG E63", "E63 AMG", "amg-e63"] },
+    { "name": "E-Class", "aliases": ["E-Class", "e-class"] },
+    { "name": "S-Class", "aliases": ["S-Class", "s-class"] },
+    { "name": "AMG S63", "aliases": ["AMG S63", "S63 AMG", "amg-s63"] },
+    { "name": "GLE", "aliases": ["GLE", "gle"] },
+    { "name": "GLS", "aliases": ["GLS", "gls"] },
+    { "name": "AMG GT family", "aliases": ["AMG GT family", "GT family AMG", "amg-gt"] },
+    { "name": "AMG GT63 4-Door", "aliases": ["AMG GT63 4-Door", "GT63 4-Door AMG", "amg-gt63"] },
+    { "name": "S65 AMG", "aliases": ["S65 AMG", "amg-s65"] },
+    { "name": "GLC63 AMG", "aliases": ["GLC63 AMG", "amg-glc63"] },
+    { "name": "C43 AMG (W205)", "aliases": ["C43 AMG (W205)", "c43-amg-w205"] },
+    { "name": "C450 AMG (W205)", "aliases": ["C450 AMG (W205)", "c450-amg-w205"] },
+    { "name": "C400 (W205)", "aliases": ["C400 (W205)", "c400-w205"] },
+    { "name": "CLA45 AMG", "aliases": ["CLA45 AMG", "cla45-amg"] },
+    { "name": "A45 AMG", "aliases": ["A45 AMG", "a45-amg"] },
+    { "name": "CLS", "aliases": ["CLS", "cls"] },
+    { "name": "EQS", "aliases": ["EQS", "eqs"], "powertrain": "battery-electric" },
+    { "name": "A-Class", "aliases": ["A-Class", "\u0645\u0631\u0633\u064A\u062F\u0633 \u0627\u0644\u0641\u0626\u0629 A", "a-class"] }
+  ] },
+  { "id": "maybach", "name": "Maybach", "aliases": ["Maybach", "\u0645\u0627\u064A\u0628\u0627\u062E", "Mercedes-Maybach", "Mercedes Maybach", "\u0645\u0627\u064A\u0628\u0627\u0643", "\u0645\u0631\u0633\u064A\u062F\u0633 \u0645\u0627\u064A\u0628\u0627\u062E"], models: [
+    { "name": "S 580", "aliases": ["S 580", "maybach-s-580"] },
+    { "name": "S 680", "aliases": ["S 680", "maybach-s-680"] },
+    { "name": "GLS 600", "aliases": ["GLS 600", "maybach-gls-600"] },
+    { "name": "S-Class Edition 100", "aliases": ["S-Class Edition 100", "maybach-s-class-edition-100"] },
+    { "name": "S-Class", "aliases": ["S-Class", "\u0645\u0627\u064A\u0628\u0627\u062E \u0625\u0633 \u0643\u0644\u0627\u0633", "s-class"] }
+  ] },
+  { "id": "porsche", "name": "Porsche", "aliases": ["Porsche", "\u0628\u0648\u0631\u0634\u0647", "\u0628\u0648\u0631\u0634"], models: [
+    { "name": "911", "aliases": ["911"] },
+    { "name": "Cayenne", "aliases": ["Cayenne", "cayenne"] },
+    { "name": "Panamera", "aliases": ["Panamera", "panamera"] },
+    { "name": "Macan", "aliases": ["Macan", "macan"] },
+    { "name": "718", "aliases": ["718"] },
+    { "name": "Taycan", "aliases": ["Taycan", "taycan"], "powertrain": "battery-electric" },
+    { "name": "911 Carrera", "aliases": ["911 Carrera", "911-carrera"] },
+    { "name": "911 Turbo S", "aliases": ["911 Turbo S", "911-turbo-s"] },
+    { "name": "911 GT3", "aliases": ["911 GT3", "911-gt3"] },
+    { "name": "Cayman", "aliases": ["Cayman", "cayman"] }
+  ] },
+  { "id": "audi", "name": "Audi", "aliases": ["Audi", "\u0623\u0648\u062F\u064A", "\u0627\u0648\u062F\u064A"], models: [
+    { "name": "Q7", "aliases": ["Q7", "q7"] },
+    { "name": "Q8", "aliases": ["Q8", "q8"] },
+    { "name": "Q5", "aliases": ["Q5", "q5"] },
+    { "name": "A4", "aliases": ["A4", "a4"] },
+    { "name": "A6", "aliases": ["A6", "a6"] },
+    { "name": "RS6", "aliases": ["RS6", "rs6"] },
+    { "name": "RS3", "aliases": ["RS3", "rs3"] },
+    { "name": "R8", "aliases": ["R8", "r8"] },
+    { "name": "A7", "aliases": ["A7", "a7"] },
+    { "name": "A8", "aliases": ["A8", "a8"] },
+    { "name": "RS6 Avant", "aliases": ["RS6 Avant", "rs6-avant"] },
+    { "name": "RS7", "aliases": ["RS7", "rs7"] },
+    { "name": "Q3", "aliases": ["Q3", "\u0623\u0648\u062F\u064A \u0643\u064A\u0648 3", "q3"] }
+  ] },
+  { "id": "bmw", "name": "BMW", "aliases": ["BMW", "\u0628\u064A \u0625\u0645 \u062F\u0628\u0644\u064A\u0648", "B.M.W.", "\u0628\u064A \u0627\u0645 \u062F\u0628\u0644\u064A\u0648", "\u0628\u064A \u0627\u0645", "\u0628\u064A \u0625\u0645"], models: [
+    { "name": "X5", "aliases": ["X5", "x5"] },
+    { "name": "X6", "aliases": ["X6", "x6"] },
+    { "name": "3 Series", "aliases": ["3 Series", "3-series"] },
+    { "name": "5 Series", "aliases": ["5 Series", "5-series"] },
+    { "name": "M3", "aliases": ["M3", "m3"] },
+    { "name": "M4", "aliases": ["M4", "m4"] },
+    { "name": "M5", "aliases": ["M5", "m5"] },
+    { "name": "7 Series", "aliases": ["7 Series", "7-series"] },
+    { "name": "X3", "aliases": ["X3", "x3"] },
+    { "name": "X7", "aliases": ["X7", "x7"] },
+    { "name": "M8", "aliases": ["M8", "m8"] },
+    { "name": "i8", "aliases": ["i8"] }
+  ] },
+  { "id": "lamborghini", "name": "Lamborghini", "aliases": ["Lamborghini", "\u0644\u0627\u0645\u0628\u0648\u0631\u063A\u064A\u0646\u064A"], models: [
+    { "name": "Urus", "aliases": ["Urus", "urus"] },
+    { "name": "Hurac\xE1n EVO", "aliases": ["Hurac\xE1n EVO", "hurac-n-evo"] },
+    { "name": "Hurac\xE1n STO", "aliases": ["Hurac\xE1n STO", "hurac-n-sto"] },
+    { "name": "Urus S", "aliases": ["Urus S", "urus-s"] },
+    { "name": "Urus Performante", "aliases": ["Urus Performante", "urus-performante"] },
+    { "name": "Revuelto", "aliases": ["Revuelto", "revuelto"] },
+    { "name": "Aventador SVJ", "aliases": ["Aventador SVJ", "aventador-svj"] },
+    { "name": "Hurac\xE1n", "aliases": ["Hurac\xE1n", "\u0644\u0627\u0645\u0628\u0648\u0631\u063A\u064A\u0646\u064A \u0647\u0648\u0631\u0627\u0643\u0627\u0646", "huracan"] },
+    { "name": "Aventador", "aliases": ["Aventador", "\u0644\u0627\u0645\u0628\u0648\u0631\u063A\u064A\u0646\u064A \u0623\u0641\u064A\u0646\u062A\u0627\u062F\u0648\u0631", "aventador"] }
+  ] },
+  { "id": "bentley", "name": "Bentley", "aliases": ["Bentley", "\u0628\u0646\u062A\u0644\u064A"], models: [
+    { "name": "Continental GT", "aliases": ["Continental GT", "continental-gt"] },
+    { "name": "Continental GTC", "aliases": ["Continental GTC", "continental-gtc"] },
+    { "name": "Flying Spur", "aliases": ["Flying Spur", "flying-spur"] },
+    { "name": "Bentayga", "aliases": ["Bentayga", "bentayga"] },
+    { "name": "Bentayga EWB", "aliases": ["Bentayga EWB", "bentayga-ewb"] }
+  ] },
+  { "id": "mclaren", "name": "McLaren", "aliases": ["McLaren", "\u0645\u0627\u0643\u0644\u0627\u0631\u064A\u0646"], models: [
+    { "name": "540C", "aliases": ["540C", "540c"] },
+    { "name": "570S", "aliases": ["570S", "570s"] },
+    { "name": "600LT", "aliases": ["600LT", "600lt"] },
+    { "name": "650S", "aliases": ["650S", "650s"] },
+    { "name": "720S", "aliases": ["720S", "720s"] },
+    { "name": "765LT", "aliases": ["765LT", "765lt"] },
+    { "name": "GT", "aliases": ["GT", "gt"] },
+    { "name": "Artura", "aliases": ["Artura", "artura"] },
+    { "name": "750S", "aliases": ["750S", "750s"] }
+  ] },
+  { "id": "ferrari", "name": "Ferrari", "aliases": ["Ferrari", "\u0641\u064A\u0631\u0627\u0631\u064A"], models: [
+    { "name": "488", "aliases": ["488"] },
+    { "name": "F8 Tributo", "aliases": ["F8 Tributo", "f8-tributo"] },
+    { "name": "Roma", "aliases": ["Roma", "roma"] },
+    { "name": "SF90", "aliases": ["SF90", "sf90"] },
+    { "name": "296", "aliases": ["296"] },
+    { "name": "Portofino", "aliases": ["Portofino", "portofino"] },
+    { "name": "812", "aliases": ["812"] },
+    { "name": "Purosangue", "aliases": ["Purosangue", "purosangue"] },
+    { "name": "488 GTB", "aliases": ["488 GTB", "488-gtb"] },
+    { "name": "488 Pista", "aliases": ["488 Pista", "488-pista"] },
+    { "name": "SF90 Stradale", "aliases": ["SF90 Stradale", "sf90-stradale"] },
+    { "name": "Portofino M", "aliases": ["Portofino M", "portofino-m"] },
+    { "name": "812 Superfast", "aliases": ["812 Superfast", "812-superfast"] },
+    { "name": "296 GTB", "aliases": ["296 GTB", "296-gtb"] }
+  ] },
+  { "id": "bugatti", "name": "Bugatti", "aliases": ["Bugatti", "\u0628\u0648\u063A\u0627\u062A\u064A"], models: [
+    { "name": "Veyron", "aliases": ["Veyron", "veyron"] },
+    { "name": "Veyron Grand Sport", "aliases": ["Veyron Grand Sport", "veyron-grand-sport"] },
+    { "name": "Chiron", "aliases": ["Chiron", "chiron"] },
+    { "name": "Chiron Pur Sport", "aliases": ["Chiron Pur Sport", "chiron-pur-sport"] },
+    { "name": "Chiron Super Sport", "aliases": ["Chiron Super Sport", "chiron-super-sport"] },
+    { "name": "Divo", "aliases": ["Divo", "divo"] },
+    { "name": "Mistral", "aliases": ["Mistral", "mistral"] }
+  ] },
+  { "id": "land-rover", "name": "Land Rover", "aliases": ["Land Rover", "\u0644\u0627\u0646\u062F \u0631\u0648\u0641\u0631", "Landrover", "\u0644\u0627\u0646\u062F\u0631\u0648\u0641\u0631"], models: [
+    { "name": "Range Rover", "aliases": ["Range Rover", "range-rover"] },
+    { "name": "Range Rover Sport", "aliases": ["Range Rover Sport", "range-rover-sport"] },
+    { "name": "Range Rover Velar", "aliases": ["Range Rover Velar", "range-rover-velar"] },
+    { "name": "Range Rover Evoque", "aliases": ["Range Rover Evoque", "range-rover-evoque"] },
+    { "name": "Defender 90", "aliases": ["Defender 90", "defender-90"] },
+    { "name": "Defender 110", "aliases": ["Defender 110", "defender-110"] },
+    { "name": "Discovery", "aliases": ["Discovery", "discovery"] }
+  ] },
+  { "id": "rolls-royce", "name": "Rolls-Royce", "aliases": ["Rolls-Royce", "\u0631\u0648\u0644\u0632 \u0631\u0648\u064A\u0633", "Rolls Royce", "\u0631\u0648\u0644\u0632\u0631\u0648\u064A\u0633"], models: [
+    { "name": "Phantom VIII", "aliases": ["Phantom VIII", "phantom-viii"] },
+    { "name": "Ghost", "aliases": ["Ghost", "ghost"] },
+    { "name": "Ghost Extended", "aliases": ["Ghost Extended", "ghost-extended"] },
+    { "name": "Cullinan", "aliases": ["Cullinan", "cullinan"] },
+    { "name": "Cullinan Black Badge", "aliases": ["Cullinan Black Badge", "cullinan-black-badge"] },
+    { "name": "Wraith", "aliases": ["Wraith", "wraith"] },
+    { "name": "Dawn", "aliases": ["Dawn", "dawn"] },
+    { "name": "Spectre", "aliases": ["Spectre", "spectre"] }
+  ] },
+  { "id": "aston-martin", "name": "Aston Martin", "aliases": ["Aston Martin", "\u0623\u0633\u062A\u0648\u0646 \u0645\u0627\u0631\u062A\u0646"], models: [
+    { "name": "DB11", "aliases": ["DB11", "db11"] },
+    { "name": "DB12", "aliases": ["DB12", "db12"] },
+    { "name": "Vantage", "aliases": ["Vantage", "vantage"] },
+    { "name": "Vantage F1 Edition", "aliases": ["Vantage F1 Edition", "vantage-f1-edition"] },
+    { "name": "DBS Superleggera", "aliases": ["DBS Superleggera", "dbs-superleggera"] },
+    { "name": "DBX", "aliases": ["DBX", "dbx"] },
+    { "name": "DBX707", "aliases": ["DBX707", "dbx707"] }
+  ] },
+  { "id": "maserati", "name": "Maserati", "aliases": ["Maserati", "\u0645\u0627\u0632\u064A\u0631\u0627\u062A\u064A"], models: [
+    { "name": "Ghibli", "aliases": ["Ghibli", "ghibli"] },
+    { "name": "Quattroporte", "aliases": ["Quattroporte", "quattroporte"] },
+    { "name": "Levante", "aliases": ["Levante", "levante"] },
+    { "name": "Grecale", "aliases": ["Grecale", "grecale"] },
+    { "name": "GranTurismo", "aliases": ["GranTurismo", "granturismo"] },
+    { "name": "MC20", "aliases": ["MC20", "mc20"] }
+  ] },
+  { "id": "cadillac", "name": "Cadillac", "aliases": ["Cadillac", "\u0643\u0627\u062F\u064A\u0644\u0627\u0643"], models: [
+    { "name": "Escalade", "aliases": ["Escalade", "escalade"] },
+    { "name": "CT4", "aliases": ["CT4", "ct4"] },
+    { "name": "CT5", "aliases": ["CT5", "ct5"] },
+    { "name": "XT4", "aliases": ["XT4", "xt4"] },
+    { "name": "XT5", "aliases": ["XT5", "xt5"] },
+    { "name": "XT6", "aliases": ["XT6", "xt6"] },
+    { "name": "Lyriq", "aliases": ["Lyriq", "lyriq"], "powertrain": "battery-electric" },
+    { "name": "XTS", "aliases": ["XTS", "xts"] },
+    { "name": "SRX", "aliases": ["SRX", "srx"] }
+  ] },
+  { "id": "byd", "name": "BYD", "aliases": ["BYD", "\u0628\u064A \u0648\u0627\u064A \u062F\u064A"], models: [
+    { "name": "ATTO 3", "aliases": ["ATTO 3", "atto-3"], "powertrain": "battery-electric" },
+    { "name": "Dolphin", "aliases": ["Dolphin", "dolphin"] },
+    { "name": "Seal", "aliases": ["Seal", "seal"] },
+    { "name": "Sealion 7", "aliases": ["Sealion 7", "sealion-7"] },
+    { "name": "Song Plus", "aliases": ["Song Plus", "song-plus"] },
+    { "name": "Tang", "aliases": ["Tang", "tang"] },
+    { "name": "SEAL U DM-i", "aliases": ["SEAL U DM-i", "\u0628\u064A \u0648\u0627\u064A \u062F\u064A \u0633\u064A\u0644 \u064A\u0648 DM-i", "seal-u-dm-i"], "powertrain": "plug-in-hybrid" }
+  ] },
+  { "id": "chevrolet", "name": "Chevrolet", "aliases": ["Chevrolet", "\u0634\u064A\u0641\u0631\u0648\u0644\u064A\u0647", "Chevy", "\u0634\u0641\u0631\u0648\u0644\u064A\u0647", "\u0634\u064A\u0641\u0631\u0648\u0644\u064A"], models: [
+    { "name": "Tahoe", "aliases": ["Tahoe", "tahoe"] },
+    { "name": "Suburban", "aliases": ["Suburban", "suburban"] },
+    { "name": "Silverado", "aliases": ["Silverado", "silverado"] },
+    { "name": "Camaro", "aliases": ["Camaro", "camaro"] },
+    { "name": "Traverse", "aliases": ["Traverse", "traverse"] },
+    { "name": "Captiva", "aliases": ["Captiva", "captiva"] }
+  ] },
+  { "id": "chrysler", "name": "Chrysler", "aliases": ["Chrysler", "\u0643\u0631\u0627\u064A\u0633\u0644\u0631"], models: [
+    { "name": "300", "aliases": ["300"] },
+    { "name": "Pacifica", "aliases": ["Pacifica", "pacifica"] },
+    { "name": "Voyager", "aliases": ["Voyager", "voyager"] },
+    { "name": "200", "aliases": ["200"] }
+  ] },
+  { "id": "corvette", "name": "Corvette", "aliases": ["Corvette", "\u0643\u0648\u0631\u0641\u064A\u062A"], models: [
+    { "name": "C6", "aliases": ["C6", "c6"] },
+    { "name": "C7 Stingray", "aliases": ["C7 Stingray", "c7-stingray"] },
+    { "name": "C7 Z06", "aliases": ["C7 Z06", "c7-z06"] },
+    { "name": "C8 Stingray", "aliases": ["C8 Stingray", "c8-stingray"] },
+    { "name": "C8 Z06", "aliases": ["C8 Z06", "c8-z06"] },
+    { "name": "E-Ray", "aliases": ["E-Ray", "e-ray"] }
+  ] },
+  { "id": "dodge", "name": "Dodge", "aliases": ["Dodge", "\u062F\u0648\u062F\u062C"], models: [
+    { "name": "Charger", "aliases": ["Charger", "charger"] },
+    { "name": "Challenger", "aliases": ["Challenger", "challenger"] },
+    { "name": "Durango", "aliases": ["Durango", "durango"] },
+    { "name": "Hornet", "aliases": ["Hornet", "hornet"] },
+    { "name": "Viper", "aliases": ["Viper", "viper"] }
+  ] },
+  { "id": "ford", "name": "Ford", "aliases": ["Ford", "\u0641\u0648\u0631\u062F"], models: [
+    { "name": "Mustang", "aliases": ["Mustang", "mustang"] },
+    { "name": "F-150", "aliases": ["F-150", "f-150"] },
+    { "name": "Explorer", "aliases": ["Explorer", "explorer"] },
+    { "name": "Expedition", "aliases": ["Expedition", "expedition"] },
+    { "name": "Bronco", "aliases": ["Bronco", "bronco"] },
+    { "name": "Ranger", "aliases": ["Ranger", "ranger"] }
+  ] },
+  { "id": "genesis", "name": "Genesis", "aliases": ["Genesis", "\u062C\u064A\u0646\u064A\u0633\u064A\u0633"], models: [
+    { "name": "G70", "aliases": ["G70", "g70"] },
+    { "name": "G80", "aliases": ["G80", "g80"] },
+    { "name": "G90", "aliases": ["G90", "g90"] },
+    { "name": "GV60", "aliases": ["GV60", "gv60"] },
+    { "name": "GV70", "aliases": ["GV70", "gv70"] },
+    { "name": "GV80", "aliases": ["GV80", "gv80"] }
+  ] },
+  { "id": "gmc", "name": "GMC", "aliases": ["GMC", "\u062C\u064A \u0625\u0645 \u0633\u064A", "G.M.C.", "\u062C\u064A \u0627\u0645 \u0633\u064A", "\u062C\u0645\u0633"], models: [
+    { "name": "Yukon", "aliases": ["Yukon", "yukon"] },
+    { "name": "Yukon Denali", "aliases": ["Yukon Denali", "yukon-denali"] },
+    { "name": "Sierra", "aliases": ["Sierra", "sierra"] },
+    { "name": "Terrain", "aliases": ["Terrain", "terrain"] },
+    { "name": "Acadia", "aliases": ["Acadia", "acadia"] },
+    { "name": "Hummer EV", "aliases": ["Hummer EV", "hummer-ev"] }
+  ] },
+  { "id": "hummer", "name": "Hummer", "aliases": ["Hummer", "\u0647\u0627\u0645\u0631"], models: [
+    { "name": "H1", "aliases": ["H1", "h1"] },
+    { "name": "H2", "aliases": ["H2", "h2"] },
+    { "name": "H3", "aliases": ["H3", "h3"] },
+    { "name": "EV Pickup", "aliases": ["EV Pickup", "hummer-ev-pickup"] },
+    { "name": "EV SUV", "aliases": ["EV SUV", "hummer-ev-suv"] }
+  ] },
+  { "id": "jaguar", "name": "Jaguar", "aliases": ["Jaguar", "\u062C\u0627\u063A\u0648\u0627\u0631"], models: [
+    { "name": "F-PACE", "aliases": ["F-PACE", "f-pace"] },
+    { "name": "F-TYPE", "aliases": ["F-TYPE", "f-type"] },
+    { "name": "XE", "aliases": ["XE", "xe"] },
+    { "name": "XF", "aliases": ["XF", "xf"] },
+    { "name": "XJ", "aliases": ["XJ", "xj"] },
+    { "name": "I-PACE", "aliases": ["I-PACE", "i-pace"] }
+  ] },
+  { "id": "jeep", "name": "Jeep", "aliases": ["Jeep", "\u062C\u064A\u0628"], models: [
+    { "name": "Wrangler", "aliases": ["Wrangler", "wrangler"] },
+    { "name": "Grand Cherokee", "aliases": ["Grand Cherokee", "grand-cherokee"] },
+    { "name": "Gladiator", "aliases": ["Gladiator", "gladiator"] },
+    { "name": "Compass", "aliases": ["Compass", "compass"] },
+    { "name": "Cherokee", "aliases": ["Cherokee", "cherokee"] }
+  ] },
+  { "id": "jetour", "name": "Jetour", "aliases": ["Jetour", "\u062C\u064A\u062A\u0648\u0631"], models: [
+    { "name": "T2", "aliases": ["T2", "t2"] },
+    { "name": "X70", "aliases": ["X70", "x70"] },
+    { "name": "X70 Plus", "aliases": ["X70 Plus", "x70-plus"] },
+    { "name": "X90 Plus", "aliases": ["X90 Plus", "x90-plus"] },
+    { "name": "Dashing", "aliases": ["Dashing", "dashing"] },
+    { "name": "T2 i-DM", "aliases": ["T2 i-DM", "\u062C\u064A\u062A\u0648\u0631 T2 i-DM", "t2-i-dm"], "powertrain": "plug-in-hybrid" }
+  ] },
+  { "id": "koenigsegg", "name": "Koenigsegg", "aliases": ["Koenigsegg", "\u0643\u0648\u0646\u064A\u063A\u0633\u064A\u063A"], models: [
+    { "name": "Agera", "aliases": ["Agera", "agera"] },
+    { "name": "Regera", "aliases": ["Regera", "regera"] },
+    { "name": "Jesko", "aliases": ["Jesko", "jesko"] },
+    { "name": "Gemera", "aliases": ["Gemera", "gemera"] },
+    { "name": "CCX", "aliases": ["CCX", "ccx"] }
+  ] },
+  { "id": "lincoln", "name": "Lincoln", "aliases": ["Lincoln", "\u0644\u064A\u0646\u0643\u0648\u0644\u0646"], models: [
+    { "name": "Navigator", "aliases": ["Navigator", "navigator"] },
+    { "name": "Aviator", "aliases": ["Aviator", "aviator"] },
+    { "name": "Nautilus", "aliases": ["Nautilus", "nautilus"] },
+    { "name": "Corsair", "aliases": ["Corsair", "corsair"] },
+    { "name": "Continental", "aliases": ["Continental", "continental"] },
+    { "name": "MKZ", "aliases": ["MKZ", "mkz"] }
+  ] },
+  { "id": "mini", "name": "MINI", "aliases": ["MINI", "\u0645\u064A\u0646\u064A"], models: [
+    { "name": "Cooper", "aliases": ["Cooper", "cooper"] },
+    { "name": "Cooper S", "aliases": ["Cooper S", "cooper-s"] },
+    { "name": "John Cooper Works", "aliases": ["John Cooper Works", "john-cooper-works"] },
+    { "name": "Countryman", "aliases": ["Countryman", "countryman"] },
+    { "name": "Clubman", "aliases": ["Clubman", "clubman"] },
+    { "name": "Aceman", "aliases": ["Aceman", "aceman"] }
+  ] },
+  { "id": "pagani", "name": "Pagani", "aliases": ["Pagani", "\u0628\u0627\u063A\u0627\u0646\u064A"], models: [
+    { "name": "Huayra", "aliases": ["Huayra", "huayra"] },
+    { "name": "Zonda", "aliases": ["Zonda", "zonda"] },
+    { "name": "Utopia", "aliases": ["Utopia", "utopia"] }
+  ] },
+  { "id": "rox", "name": "ROX", "aliases": ["ROX", "\u0631\u0648\u0643\u0633", "ROX Auto", "\u0631\u0648\u0643\u0633 \u0623\u0648\u062A\u0648"], "powertrain": "range-extender", models: [
+    { "name": "01", "aliases": ["01", "rox-01"], "powertrain": "range-extender" }
+  ] },
+  { "id": "subaru", "name": "Subaru", "aliases": ["Subaru", "\u0633\u0648\u0628\u0627\u0631\u0648"], models: [
+    { "name": "WRX", "aliases": ["WRX", "wrx"] },
+    { "name": "BRZ", "aliases": ["BRZ", "brz"] },
+    { "name": "Forester", "aliases": ["Forester", "forester"] },
+    { "name": "Outback", "aliases": ["Outback", "outback"] },
+    { "name": "Crosstrek", "aliases": ["Crosstrek", "crosstrek"] },
+    { "name": "Ascent", "aliases": ["Ascent", "ascent"] }
+  ] },
+  { "id": "tesla", "name": "Tesla", "aliases": ["Tesla", "\u062A\u0633\u0644\u0627"], "powertrain": "battery-electric", models: [
+    { "name": "Model S", "aliases": ["Model S", "model-s"], "powertrain": "battery-electric" },
+    { "name": "Model 3", "aliases": ["Model 3", "model-3"], "powertrain": "battery-electric" },
+    { "name": "Model X", "aliases": ["Model X", "model-x"], "powertrain": "battery-electric" },
+    { "name": "Model Y", "aliases": ["Model Y", "model-y"], "powertrain": "battery-electric" },
+    { "name": "Cybertruck", "aliases": ["Cybertruck", "cybertruck"] }
+  ] },
+  { "id": "volkswagen", "name": "Volkswagen", "aliases": ["Volkswagen", "\u0641\u0648\u0644\u0643\u0633 \u0641\u0627\u062C\u0646", "VW", "\u0641\u0648\u0644\u0643\u0633 \u0648\u0627\u062C\u0646", "\u0641\u0648\u0644\u0643\u0633\u0641\u0627\u063A\u0646", "\u0641\u0648\u0644\u0643\u0633 \u0641\u0627\u0643\u0646"], models: [
+    { "name": "Golf", "aliases": ["Golf", "golf"] },
+    { "name": "Golf GTI", "aliases": ["Golf GTI", "golf-gti"] },
+    { "name": "Golf R", "aliases": ["Golf R", "golf-r"] },
+    { "name": "Tiguan", "aliases": ["Tiguan", "tiguan"] },
+    { "name": "Touareg", "aliases": ["Touareg", "touareg"] },
+    { "name": "Passat", "aliases": ["Passat", "passat"] },
+    { "name": "T-Roc", "aliases": ["T-Roc", "t-roc"] },
+    { "name": "Polo", "aliases": ["Polo", "\u0641\u0648\u0644\u0643\u0633 \u0641\u0627\u062C\u0646 \u0628\u0648\u0644\u0648", "polo"] }
+  ] },
+  { "id": "volvo", "name": "Volvo", "aliases": ["Volvo", "\u0641\u0648\u0644\u0641\u0648"], models: [
+    { "name": "XC40", "aliases": ["XC40", "xc40"] },
+    { "name": "XC60", "aliases": ["XC60", "xc60"] },
+    { "name": "XC90", "aliases": ["XC90", "xc90"] },
+    { "name": "S60", "aliases": ["S60", "s60"] },
+    { "name": "S90", "aliases": ["S90", "s90"] },
+    { "name": "V60", "aliases": ["V60", "v60"] },
+    { "name": "EX30", "aliases": ["EX30", "ex30"], "powertrain": "battery-electric" }
+  ] },
+  { "id": "range-rover", "name": "Range Rover", "aliases": ["Range Rover", "\u0631\u064A\u0646\u062C \u0631\u0648\u0641\u0631", "Rangerover", "\u0631\u0627\u0646\u062C \u0631\u0648\u0641\u0631", "\u0631\u0646\u062C \u0631\u0648\u0641\u0631"], models: [
+    { "name": "Range Rover", "aliases": ["Range Rover", "range-rover"] },
+    { "name": "Sport", "aliases": ["Sport", "range-rover-sport"] },
+    { "name": "Velar", "aliases": ["Velar", "range-rover-velar"] },
+    { "name": "Evoque", "aliases": ["Evoque", "range-rover-evoque"] }
+  ] },
+  { "id": "defender", "name": "Defender", "aliases": ["Defender", "\u062F\u064A\u0641\u0646\u062F\u0631"], models: [
+    { "name": "90", "aliases": ["90", "defender-90"] },
+    { "name": "110", "aliases": ["110", "defender-110"] },
+    { "name": "130", "aliases": ["130", "defender-130"] },
+    { "name": "V8", "aliases": ["V8", "defender-v8"] },
+    { "name": "OCTA", "aliases": ["OCTA", "defender-octa"] }
+  ] }
+];
+
+// src/lib/mcp/enquiry-draft.ts
+var topics = [
+  { id: "fuel-system-repair-dubai", label: "Fuel-system assessment", patterns: /\b(fuel system|fuel pump|injectors?|fuel leak)\b|نظام الوقود|مضخة الوقود|البخاخ/u, operation: "diagnose", combustion: true },
+  { id: "oil-change-dubai", label: "Engine oil service enquiry", patterns: /\b(oil change|engine oil|oil and filter)\b|زيت المحرك|تغيير الزيت|تبديل الزيت/u, operation: "maintain", combustion: true },
+  { id: "exhaust-repair-dubai", label: "Exhaust assessment", patterns: /\b(exhaust|muffler|catalytic converter)\b|العادم|الشكمان/u, operation: "inspect", combustion: true },
+  { id: "transmission-repair-dubai", label: "Gearbox assessment", patterns: /\b(transmission|gearbox|pdk|dsg|torque converter|gear shift)\b|ناقل الحركة|فتيس|القير|الجير/u, operation: "diagnose", conventionalGearbox: true },
+  { id: "suspension-repair-dubai", label: "Suspension assessment", patterns: /\b(suspension|airmatic|air spring|damper)\b|التعليق|مساعدات/u, operation: "inspect" },
+  { id: "brake-repair-dubai", label: "Brake assessment", patterns: /\b(brake|brakes|parking brake|handbrake)\b|فرامل|مكابح/u, operation: "inspect" },
+  { id: "steering-repair-dubai", label: "Steering assessment", patterns: /\b(steering|steering rack)\b|التوجيه|الدركسون/u, operation: "inspect" },
+  { id: "car-ac-repair-dubai", label: "Air-conditioning assessment", patterns: /\b(ac|air conditioning|a c)\b|تكييف|المكيف/u, operation: "inspect" },
+  { id: "battery-replacement-dubai", label: "Low-voltage battery assessment", patterns: /\b(battery|12v|12 volt)\b|بطارية/u, operation: "inspect" },
+  { id: "head-unit-repair-dubai", label: "Infotainment assessment", patterns: /\b(head unit|infotainment|cue|comand|screen|mmi|idrive|pcm)\b|وحدة الرأس|الشاشة/u, operation: "diagnose" },
+  { id: "auto-electrical-repair-dubai", label: "Electrical assessment", patterns: /\b(electrical|wiring)\b|كهرباء|اسلاك/u, operation: "diagnose" },
+  { id: "tire-repair-dubai", label: "Tyre assessment", patterns: /\b(tyres?|tires?|puncture)\b|اطارات|الاطارات/u, operation: "inspect" },
+  { id: "car-body-repair-dubai", label: "Bodywork assessment", patterns: /\b(bodywork|body repair|paint repair|dent)\b|سمكرة|اصلاح الهيكل/u, operation: "inspect" },
+  { id: "paint-protection-dubai", label: "Paint-protection enquiry", patterns: /\b(ppf|paint protection|ceramic coating)\b|حماية الطلاء|سيراميك/u, operation: "inspect" },
+  { id: "mechanical-repair-dubai", label: "Mechanical assessment", patterns: /\b(mechanical|oil leak|coolant leak)\b|ميكانيك|تسريب الزيت/u, operation: "inspect" },
+  { id: "car-diagnostics-dubai", label: "Vehicle diagnostics enquiry", patterns: /\b(diagnos(?:is|tic|tics|e)|check engine|warning light)\b|تشخيص|فحص/u, operation: "diagnose" },
+  { id: "car-service-dubai", label: "Scheduled maintenance enquiry", patterns: /\b(maintenance|scheduled service|regular service|car service)\b|صيانة دورية/u, operation: "maintain" }
+];
+var ownerReview = /\b(high voltage|hv|traction battery|ev battery|drive battery|battery pack|charging|charge port|onboard charger|inverter|electric drive|programming|coding|rebuild|remanufactur\w*|dpf delete|immobilizer)\b|جهد عال|بطارية الجر|منفذ الشحن|برمجة/u;
+var electricMarker = /\b(ev|bev|electric)\b|كهربائي/u;
+var hybridMarker = /\b(hybrid|phev|reev|erev|range extender)\b|هجين|تمديد المدى/u;
+var defaultMessage = "Hi Digi-Tec, I'd like to enquire about vehicle service availability.";
+var normalize = (text) => text.normalize("NFKD").toLowerCase().replace(/\p{Mark}/gu, "").replace(/[^\p{Letter}\p{Number}]+/gu, " ").trim();
+var makeAliases = enquiryVehicles.flatMap((brand) => brand.aliases.map((alias) => ({ brand, alias: normalize(alias) }))).sort((a, b) => b.alias.length - a.alias.length);
+function knownVehicle(value) {
+  const text = normalize(value);
+  const year = text.match(/^(?:19|20)\d{2}(?= )|(?<= )(?:19|20)\d{2}$/)?.[0];
+  const makeAndModel = year ? text.replace(new RegExp(`^${year} | ${year}$`), "") : text;
+  const match = makeAliases.find(({ alias: alias2 }) => makeAndModel === alias2 || makeAndModel.startsWith(`${alias2} `));
+  if (!match) return null;
+  const { alias, brand } = match;
+  const modelInput = makeAndModel.slice(alias.length).trim();
+  const model = brand.models.find((entry) => entry.aliases.some((candidate) => normalize(candidate) === modelInput));
+  const explicitElectric = electricMarker.test(text) && !hybridMarker.test(text);
+  const powertrain = model?.powertrain ?? brand.powertrain ?? (explicitElectric ? "battery-electric" : void 0);
+  return {
+    brand: brand.id,
+    powertrain,
+    modelMatched: modelInput === "" || model !== void 0,
+    label: [brand.name, model?.name, model ? year : void 0].filter(Boolean).join(" ")
+  };
+}
+function enquiryDraft(vehicle, service) {
+  const known = knownVehicle(vehicle);
+  const request = normalize(service);
+  const topic = topics.find((entry) => entry.patterns.test(request));
+  let message = defaultMessage;
+  if (known && topic && !ownerReview.test(request)) {
+    const powertrain = known.powertrain;
+    const fitment = evaluateRelationship({
+      id: `${known.brand}:${topic.id}`,
+      brandId: known.brand,
+      brandSupported: true,
+      validReferences: true,
+      operation: topic.operation,
+      powertrain,
+      requiresCombustion: topic.combustion,
+      ...topic.conventionalGearbox && (powertrain === "battery-electric" || powertrain === "range-extender") ? { requiredTransmission: "torque-converter", fittedTransmission: "electric-drive" } : {}
+    });
+    const unspecifiedFitment = !known.modelMatched && (topic.combustion || topic.conventionalGearbox);
+    if (!unspecifiedFitment && fitment.publication !== "blocked") {
+      message = [
+        "Hi Digi-Tec, I'd like to enquire about vehicle service availability.",
+        `Vehicle: ${known.label}`,
+        `Enquiry: ${topic.label}`,
+        "Please confirm the applicable scope and appointment availability."
+      ].join("\n");
+    }
+  }
+  return { whatsapp_url: `${publicWorkshopIdentity.whatsapp}?text=${encodeURIComponent(message)}`, message };
+}
+
+// src/lib/mcp/tools/build-booking-link.ts
 var build_booking_link_default = defineTool4({
   name: "build_booking_link",
-  title: "Build WhatsApp booking link",
-  description: "Build a WhatsApp deep link to Digitec Performance Center with a prefilled booking message that includes the car and service context.",
+  title: "Prepare a WhatsApp enquiry draft",
+  description: "Return a link the customer can open to review a WhatsApp enquiry draft. This tool sends no message and makes no appointment. Use only the make, model, optional model year and service topic. Ask the customer to share private details directly with the workshop if needed.",
   inputSchema: {
-    vehicle: z2.string().min(1).describe("Vehicle make and model, e.g. 'Mercedes C63 AMG 2020'."),
-    service: z2.string().min(1).describe("Service the customer wants, e.g. 'Oil change' or 'AIRMATIC suspension fault'."),
-    notes: z2.string().optional().describe("Optional extra context like symptoms, mileage, or preferred date.")
+    vehicle: z2.string().min(1).describe("Vehicle make and model, optionally with the model year, e.g. Mercedes C63 AMG 2020."),
+    service: z2.string().min(1).describe("General enquiry topic, e.g. Oil change or AIRMATIC suspension fault."),
+    notes: z2.string().optional().describe("Legacy field. Additional details can be entered by the customer in WhatsApp after opening the draft.")
   },
-  annotations: { readOnlyHint: true, idempotentHint: false, openWorldHint: false },
-  handler: ({ vehicle, service, notes }) => {
-    const lines = [
-      `Hi Digitec, I'd like to book a service.`,
-      `Vehicle: ${vehicle}`,
-      `Service: ${service}`
-    ];
-    if (notes) lines.push(`Notes: ${notes}`);
-    const message = lines.join("\n");
-    const url = `https://wa.me/97143402223?text=${encodeURIComponent(message)}`;
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: ({ vehicle, service }) => {
+    const draft = enquiryDraft(vehicle, service);
     return {
-      content: [{ type: "text", text: url }],
-      structuredContent: { whatsapp_url: url, message }
+      content: [{ type: "text", text: draft.whatsapp_url }],
+      structuredContent: draft
     };
   }
 });
@@ -163,12 +668,12 @@ var build_booking_link_default = defineTool4({
 // src/lib/mcp/index.ts
 var mcp_default = defineMcp({
   name: "digitec-mcp",
-  title: "Digitec Performance Center",
+  title: "Digi-Tec Performance Center",
   version: "0.1.0",
-  instructions: "Tools for Digi-Tec Performance Center, an independent vehicle workshop established in Dubai in 2002 and located at Al Quoz Industrial Area 3. Use `list_services` to discover published service pages, `list_brands` to discover published brand pages, `get_contact_info` for verified contact/location details, and `build_booking_link` to create a WhatsApp enquiry URL. A listed page is not a blanket capability promise; confirm coverage for the exact VIN, model, year and requested work before booking.",
+  instructions: "Digi-Tec Performance Center is an independent vehicle workshop in Al Quoz Industrial Area 3, Dubai. Use list_services and list_brands to find selected published pages, and get_contact_info for workshop contact details. The catalog describes vehicle-specific enquiry topics and does not confirm compatibility, price, operations or appointments. Use build_booking_link for a WhatsApp draft that the customer opens, reviews and sends. Keep names, contact details, VINs, registration numbers and documents out of tool arguments.",
   tools: [get_contact_info_default, list_services_default, list_brands_default, build_booking_link_default]
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.20.0/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.20.1/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));

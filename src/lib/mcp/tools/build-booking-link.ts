@@ -1,29 +1,23 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { enquiryDraft } from "../enquiry-draft";
 
 export default defineTool({
   name: "build_booking_link",
-  title: "Build WhatsApp booking link",
+  title: "Prepare a WhatsApp enquiry draft",
   description:
-    "Build a WhatsApp deep link to Digitec Performance Center with a prefilled booking message that includes the car and service context.",
+    "Return a link the customer can open to review a WhatsApp enquiry draft. This tool sends no message and makes no appointment. Use only the make, model, optional model year and service topic. Ask the customer to share private details directly with the workshop if needed.",
   inputSchema: {
-    vehicle: z.string().min(1).describe("Vehicle make and model, e.g. 'Mercedes C63 AMG 2020'."),
-    service: z.string().min(1).describe("Service the customer wants, e.g. 'Oil change' or 'AIRMATIC suspension fault'."),
-    notes: z.string().optional().describe("Optional extra context like symptoms, mileage, or preferred date."),
+    vehicle: z.string().min(1).describe("Vehicle make and model, optionally with the model year, e.g. Mercedes C63 AMG 2020."),
+    service: z.string().min(1).describe("General enquiry topic, e.g. Oil change or AIRMATIC suspension fault."),
+    notes: z.string().optional().describe("Legacy field. Additional details can be entered by the customer in WhatsApp after opening the draft."),
   },
-  annotations: { readOnlyHint: true, idempotentHint: false, openWorldHint: false },
-  handler: ({ vehicle, service, notes }) => {
-    const lines = [
-      `Hi Digitec, I'd like to book a service.`,
-      `Vehicle: ${vehicle}`,
-      `Service: ${service}`,
-    ];
-    if (notes) lines.push(`Notes: ${notes}`);
-    const message = lines.join("\n");
-    const url = `https://wa.me/97143402223?text=${encodeURIComponent(message)}`;
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: ({ vehicle, service }) => {
+    const draft = enquiryDraft(vehicle, service);
     return {
-      content: [{ type: "text", text: url }],
-      structuredContent: { whatsapp_url: url, message },
+      content: [{ type: "text", text: draft.whatsapp_url }],
+      structuredContent: draft,
     };
   },
 });

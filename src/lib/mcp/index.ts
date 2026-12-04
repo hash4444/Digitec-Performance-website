@@ -6,9 +6,9 @@ import buildBookingLink from "./tools/build-booking-link";
 
 export default defineMcp({
   name: "digitec-mcp",
-  title: "Digitec Performance Center",
+  title: "Digi-Tec Performance Center",
   version: "0.1.0",
   instructions:
-    "Tools for Digi-Tec Performance Center, an independent vehicle workshop established in Dubai in 2002 and located at Al Quoz Industrial Area 3. Use `list_services` to discover published service pages, `list_brands` to discover published brand pages, `get_contact_info` for verified contact/location details, and `build_booking_link` to create a WhatsApp enquiry URL. A listed page is not a blanket capability promise; confirm coverage for the exact VIN, model, year and requested work before booking.",
+    "Digi-Tec Performance Center is an independent vehicle workshop in Al Quoz Industrial Area 3, Dubai. Use list_services and list_brands to find selected published pages, and get_contact_info for workshop contact details. The catalog describes vehicle-specific enquiry topics and does not confirm compatibility, price, operations or appointments. Use build_booking_link for a WhatsApp draft that the customer opens, reviews and sends. Keep names, contact details, VINs, registration numbers and documents out of tool arguments.",
   tools: [getContactInfo, listServices, listBrands, buildBookingLink],
 });

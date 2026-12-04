@@ -1,7 +1,8 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { publicWorkshopIdentity } from "../../public-workshop-identity";
 
-const SITE = "https://digitecme.com";
+const SITE = publicWorkshopIdentity.website;
 
 const services: { slug: string; title: string; category: "general" | "mercedes"; path?: string }[] = [
   { slug: "mercedes-benz-service-dubai", title: "Mercedes-Benz Repair & Service in Dubai", category: "mercedes", path: "/brands/mercedes-benz-service-dubai" },
@@ -41,7 +42,7 @@ export default defineTool({
   name: "list_services",
   title: "List services",
   description:
-    "List Digi-Tec Performance Center service pages for Dubai. Optionally filter by category or title. Availability depends on the exact vehicle and requested work.",
+    "List selected Digi-Tec Performance Center service pages for Dubai. Optionally filter by category or title. Treat results as published enquiry destinations. Match each operation to the fitted vehicle and confirm workshop scope.",
   inputSchema: {
     category: z
       .enum(["general", "mercedes", "all"])
@@ -64,7 +65,7 @@ export default defineTool({
       content: [{ type: "text", text: JSON.stringify(filtered, null, 2) }],
       structuredContent: {
         count: filtered.length,
-        note: "Confirm compatibility, scope and appointment availability for the exact vehicle before booking.",
+        note: "Confirm compatibility, scope and appointment availability for the exact vehicle. Engine oil, fuel and exhaust work apply only to compatible combustion systems. Battery entries refer to low-voltage enquiries. High-voltage, programming and rebuild capability require separate confirmation.",
         services: filtered,
       },
     };
