@@ -67,7 +67,7 @@ export const localizeServiceToArabic = (service: ServiceData): ServiceData => {
     includes,
     modelsSection: service.modelsSection ? {
       heading: 'علامات السيارات التي نخدمها',
-      intro: `نقدم ${title} لمعظم علامات السيارات، ومنها:`,
+      intro: 'أمثلة على العلامات. نؤكد توفر الفحص أو الإصلاح بعد تحديد الطراز وسنة الصنع والنظام المركب.',
       models: service.modelsSection.models,
       outro: 'يتم اختيار خطوات الفحص والقطع والسوائل وفق طراز السيارة وسنة الصنع ومواصفات الشركة المصنّعة.',
     } : undefined,

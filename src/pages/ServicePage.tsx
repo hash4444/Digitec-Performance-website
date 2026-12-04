@@ -588,7 +588,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slugOverride, canonicalPath, 
               {isArabic ? <>متخصصون في العلامات بمدينة <span className="text-burnt-orange">دبي</span></> : <>Brand Specialists in <span className="text-burnt-orange">Dubai</span></>}
             </h2>
             <p className="text-gray-400 text-sm sm:text-base">
-              {isArabic ? (['paint-protection-dubai', 'paint-protection-film', 'ceramic-coating'].includes(service.slug) ? 'استعرض صفحات العلامات، وأكد ملاءمة المنتج والسطح ونطاق العمل للسيارة المعنية قبل الحجز.' : `نقدم ${service?.title ?? 'هذه الخدمة'} للعلامات التالية.`) : 'Explore our brand service pages. Coverage for a particular repair or upgrade is confirmed for the exact vehicle and fitted equipment.'}
+              {isArabic ? (['paint-protection-dubai', 'paint-protection-film', 'ceramic-coating'].includes(service.slug) ? 'استعرض صفحات العلامات، وأكد ملاءمة المنتج والسطح ونطاق العمل للسيارة المعنية قبل الحجز.' : 'استعرض صفحات العلامات. نؤكد نطاق الإصلاح أو الترقية حسب السيارة وتجهيزاتها قبل الحجز.') : 'Explore our brand service pages. Coverage for a particular repair or upgrade is confirmed for the exact vehicle and fitted equipment.'}
             </p>
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3">

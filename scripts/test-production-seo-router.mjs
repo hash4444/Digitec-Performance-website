@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { writeFile, mkdir } from 'node:fs/promises';
-import { aliases, canonicalPaths } from '../cloudflare/mercedes-seo-router.js';
+import { canonicalPaths } from '../cloudflare/mercedes-seo-router.js';
+import { permanentRedirects, retiredPaths } from '../cloudflare/hosting-route-policy.js';
 const { handleRequest } = await import(new URL(process.argv[2] || '../cloudflare/production-seo-router.js', import.meta.url));
 
 const protectionPairs = [
@@ -12,7 +13,7 @@ const protectionPairs = [
   ['/services/car-paint-protection', '/services/paint-protection-dubai'],
 ].flatMap(([source, target]) => [[source, target], [`/ar${source}`, `/ar${target}`]]);
 const protectionCanonicalPaths = [...new Set(protectionPairs.map(([, target]) => target))];
-const pairs = [...aliases, ...protectionPairs, ['/services/tire-repair', '/services/tire-repair-dubai'], ['/ar/services/tire-repair', '/ar/services/tire-repair-dubai']];
+const pairs = permanentRedirects;
 const queries = ['', '?utm_source=google&gclid=qa-check&tag=a&tag=b&text=a%20b'];
 let redirects = 0, passthroughs = 0, guardedRequests = 0, notFoundChecks = 0, originResponseChecks = 0, protectionNormalizationChecks = 0, protectionSafetyChecks = 0;
 const assertGuardedRequest = (forwarded, original) => {
@@ -126,6 +127,35 @@ for (const status of [302, 307, 503]) {
   assert.equal(response.headers.get('location'), status < 400 ? location : null);
   assert.equal(await response.text(), 'origin response'); originResponseChecks++;
 }
+const oilPaths = ['/services/mercedes-oil-change-dubai/', '/ar/services/mercedes-oil-change-dubai/'];
+for (const pathname of oilPaths) {
+  for (const method of ['GET', 'HEAD']) {
+    const request = new Request(`https://digitecme.com${pathname}?tag=a&tag=b`, { method });
+    const page = new Response(method === 'HEAD' ? null : 'Canonical oil page', {
+      status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    });
+    const response = await handleRequest(request, forwarded => { assert.equal(forwarded, request); return page; });
+    assert.equal(response, page);
+    assert.equal(response.headers.get('location'), null);
+  }
+}
+for (const pathname of retiredPaths) {
+  for (const method of ['GET', 'HEAD']) {
+    const url = `https://digitecme.com${pathname}?tag=a&tag=b`;
+    const response = await handleRequest(new Request(url, { method }), () => { throw new Error('Retired path reached origin'); });
+    assert.equal(response.status, 410);
+    assert.equal(response.headers.get('location'), null);
+    const language = pathname.startsWith('/ar/') ? 'ar' : 'en';
+    assert.equal(response.headers.get('content-language'), language);
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex, follow');
+    const html = await response.text();
+    if (method === 'HEAD') assert.equal(html, '');
+    else {
+      assert.match(html, /<h1[^>]*>404<\/h1>/);
+      assert.doesNotMatch(html, /rel="canonical"/);
+    }
+  }
+}
 const mutation = new Request('https://digitecme.com/unknown-page?keep=1', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{"unchanged":true}'});
 let mutationCount = 0;
 const mutationResponse = await handleRequest(mutation, async r => {
@@ -139,6 +169,6 @@ const unrelatedResponse = await handleRequest(unrelated, r => { assert.equal(r, 
 assert.equal(unrelatedResponse.status, 202); passthroughs++;
 const outputDir = process.env.SEO_ROUTER_TEST_OUTPUT_DIR || 'release-qa.local/production-router';
 await mkdir(outputDir, {recursive:true});
-const report = { testedAt:new Date().toISOString(), passed:true, redirects, passthroughs, guardedRequests, notFoundChecks, originResponseChecks, protectionAliases:protectionPairs.length, protectionNormalizationChecks, protectionSafetyChecks, deployed:false, scope:`${pairs.length} aliases plus known PPF/paint-options/Mercedes/tyre normalization; canonical, endpoint, unrelated-host and mutation identity; unknown GET/HEAD request preservation and manual origin fetch; HTML 404, HEAD body, assets and origin redirects/errors` };
+const report = { testedAt:new Date().toISOString(), passed:true, redirects, passthroughs, guardedRequests, notFoundChecks, originResponseChecks, protectionAliases:protectionPairs.length, protectionNormalizationChecks, protectionSafetyChecks, retiredChecks: retiredPaths.length * 2, oilHoldChecks: oilPaths.length * 2, deployed:false, scope:`${pairs.length} aliases plus known PPF/paint-options/Mercedes/tyre normalization; canonical, endpoint, unrelated-host and mutation identity; unknown GET/HEAD request preservation and manual origin fetch; HTML 404, HEAD body, assets and origin redirects/errors` };
 await writeFile(`${outputDir}/${process.argv[2] ? 'scoped-router-bundle-tests' : 'scoped-router-tests'}.json`, JSON.stringify(report,null,2));
 console.log(report);

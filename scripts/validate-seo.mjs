@@ -130,6 +130,44 @@ const collectObjectsById = (value, objects = new Map()) => {
   return objects;
 };
 
+const unsupportedMake = /(?:^|[^a-z])(?:Toyota|Nissan|Lexus|Infiniti|Mazda|Mitsubishi|Alfa[ -]Romeo|Abarth|Fiat|Renault|Lotus|Zeekr|Hongqi)(?=$|[^a-z])/i;
+
+const checkCommercialScope = (route, html, objects) => {
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
+  const text = main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const publishedServiceNames = [...objects.values()]
+    .filter((node) => [node['@type']].flat().includes('Service'))
+    .map((node) => [node.name, node.serviceType].join(' '));
+  const makeExamples = route.family === 'about'
+    ? [...main.matchAll(/<h3\b[^>]*>(?:Chinese &amp; Electric Vehicle Enquiries|طلبات خدمة السيارات الصينية والكهربائية)<\/h3>\s*<p\b[^>]*>([^<]*)/gi)].map((match) => match[1])
+    : [...main.matchAll(/<ul class="space-y-3 mb-4">([\s\S]*?)<\/ul>/gi)].map((match) => match[1]);
+  if ([...makeExamples, ...publishedServiceNames].some((value) => unsupportedMake.test(value))) {
+    errors.push(`${route.path}: unsupported make in a commercial model example or Service name`);
+  }
+
+  const electrifiedRoute = route.path.match(/^(?:\/ar)?\/brands\/(tesla|byd|rox)-service-dubai(?:\/([^/]+))?$/);
+  if (!electrifiedRoute) return;
+  const [, make, service] = electrifiedRoute;
+
+  if (make === 'tesla' && !service) {
+    if (/Tesla\s+Oil Change|تغيير زيت\s+Tesla/i.test(text) || publishedServiceNames.some((name) => /\b(?:engine|exhaust|fuel|transmission|oil)\b|محرك|عادم|وقود|ناقل الحركة|زيت/i.test(name))) {
+      errors.push(`${route.path}: Tesla hub advertises a conventional combustion service`);
+    }
+  }
+  if (make === 'tesla' && service === 'mechanical-repair' && /Engine Inspection|ignition|engine noise|الاشتعال/i.test(text)) {
+    errors.push(`${route.path}: Tesla mechanical assessment advertises engine work`);
+  }
+  if (service === 'battery-replacement' && (!/low-voltage|منخفضة الجهد/i.test(text) || /slow crank|start-stop/i.test(text))) {
+    errors.push(`${route.path}: battery symptoms or service scope mismatch for this electrified make`);
+  }
+  if (service === 'ac-repair' && (!/fitted compressor|نوع الضاغط/i.test(text) || /clutch cycling|engine start/i.test(text))) {
+    errors.push(`${route.path}: climate inspection assumes a conventional compressor`);
+  }
+  if (service === 'transmission-repair' && (!/driveability|فحص أداء نظام الدفع/i.test(text) || /hard 1-2|2-3 shift|clutch-pack|torque-converter/i.test(text))) {
+    errors.push(`${route.path}: driveability inspection assumes a conventional gearbox`);
+  }
+};
+
 const expectedMainEntity = (route) => {
   const canonical = `${SITE_URL}${route.path}`;
   if (route.family === 'home' || route.family === 'about') return `${SITE_URL}/#business`;
@@ -218,6 +256,12 @@ for (const route of routes) {
   }
 
   const objects = collectObjectsById(parsedSchemas);
+  for (const node of objects.values()) {
+    if ([node['@type']].flat().includes('Service') && Object.prototype.hasOwnProperty.call(node, 'inLanguage')) {
+      errors.push(`${route.path}: move Service inLanguage to the corresponding WebPage (${node['@id']})`);
+    }
+  }
+  checkCommercialScope(route, html, objects);
   const canonicalUrl = `${SITE_URL}${route.path}`;
   const page = objects.get(`${canonicalUrl}#webpage`);
   if (!page) {

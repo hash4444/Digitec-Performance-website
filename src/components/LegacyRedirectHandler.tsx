@@ -1,5 +1,7 @@
 import { startTransition, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { isRecognizedBrowserPath } from '@/lib/browser-route-policy';
+import { isPreservedOilPath, normalizeContentPath } from '@/lib/historical-paths';
 
 const normalizeAttributionSearch = (search: string) => {
   const retained = new URLSearchParams();
@@ -25,28 +27,11 @@ export const LegacyRedirectHandler = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    let nextPath = pathname;
-    let changed = false;
+    if (!isRecognizedBrowserPath(pathname)) return;
+    const nextPath = isPreservedOilPath(pathname) ? pathname : normalizeContentPath(pathname);
+    let changed = nextPath !== pathname;
 
-    // 1. Lowercase the path.
-    if (nextPath !== nextPath.toLowerCase()) {
-      nextPath = nextPath.toLowerCase();
-      changed = true;
-    }
-
-    // 2. Strip trailing slash (except root)
-    if (nextPath.length > 1 && nextPath.endsWith('/')) {
-      nextPath = nextPath.replace(/\/+$/, '');
-      changed = true;
-    }
-
-    // 3. Collapse duplicate slashes
-    if (/\/{2,}/.test(nextPath)) {
-      nextPath = nextPath.replace(/\/{2,}/g, '/');
-      changed = true;
-    }
-
-    // 4. Retain attribution parameters and remove legacy or unrelated query junk.
+    // Retain attribution parameters and remove legacy or unrelated query junk.
     //    Canonical URL generation is handled independently by the SEO layer.
     const isMercedesPath = /(?:^|\/)(?:best-)?mercedes(?:-|\/|$)/.test(nextPath);
     const nextSearch = isMercedesPath ? search : normalizeAttributionSearch(search);
@@ -54,29 +39,7 @@ export const LegacyRedirectHandler = () => {
       changed = true;
     }
 
-    // 5. Send feed and WordPress-only paths to the closest live section.
-    const feedRedirects: Array<[RegExp, string]> = [
-      [/^\/feed$/, '/blog'],
-      [/^\/comments\/feed$/, '/blog'],
-      [/^\/blog\/feed$/, '/blog'],
-      [/\/feed\/rss2?$/, '/blog'],
-      [/^\/search\/.*\/feed\/rss2?$/, '/blog'],
-      [/^\/search(\/.*)?$/, '/'],
-      [/^\/wp-(admin|login|content|includes).*$/, '/'],
-      [/^\/category(\/.*)?$/, '/blog'],
-      [/^\/tag(\/.*)?$/, '/blog'],
-      [/^\/author(\/.*)?$/, '/about'],
-      [/^\/attachment(\/.*)?$/, '/'],
-    ];
-    for (const [pattern, target] of feedRedirects) {
-      if (pattern.test(nextPath)) {
-        nextPath = target;
-        changed = true;
-        break;
-      }
-    }
-
-    // 6. Force the production origin while preserving allowed attribution data.
+    // Force the production origin while preserving allowed attribution data.
     if (typeof window !== 'undefined') {
       const { hostname, protocol } = window.location;
       const isProdHost = hostname === 'digitecme.com' || hostname === 'www.digitecme.com';

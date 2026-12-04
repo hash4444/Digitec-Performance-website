@@ -1,3 +1,4 @@
+import { applyElectrifiedServiceCopy, getElectrifiedServiceLabel } from '@/data/electrifiedServiceCopy';
 import React from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
@@ -608,7 +609,8 @@ const BrandServicePage: React.FC<BrandServicePageProps> = ({
   const diagnosticCombo = repairCombo && diagnosticAcContent ? { ...repairCombo, ...diagnosticAcContent } : repairCombo;
   const r11BodyContent = getR11RangeRoverBodyContent(diagnosticCombo, isArabic);
   const r1ServiceContent = r11BodyContent ?? getR1ServiceContent(diagnosticCombo, isArabic);
-  const combo = refinePorscheP2Service(r1ServiceContent?.combo ?? diagnosticCombo, isArabic);
+  const routeCombo = refinePorscheP2Service(r1ServiceContent?.combo ?? diagnosticCombo, isArabic);
+  const combo = routeCombo ? applyElectrifiedServiceCopy(routeCombo, isArabic) : undefined;
   const brand = brandSlug ? getBrandBySlug(brandSlug) : undefined;
   const profile = brandSlug ? BRAND_PROFILES[brandSlug] : undefined;
   const mercedesServiceMedia = combo && !isArabic && combo.brandSlug === 'mercedes-benz-service-dubai'
@@ -669,7 +671,8 @@ const BrandServicePage: React.FC<BrandServicePageProps> = ({
   }
 
   const whatsappHref = `https://wa.me/97143402223?text=${encodeURIComponent(combo.whatsAppMessage)}`;
-  const enquiryLabel = serviceEnquiryLabel(combo.serviceSlug, combo.brandName === 'Mercedes-Benz' ? 'Mercedes' : combo.brandName);
+  const scopedLabel = getElectrifiedServiceLabel(combo.brandSlug, combo.serviceSlug, isArabic);
+  const enquiryLabel = scopedLabel ? (isArabic ? `استفسر عن ${scopedLabel}` : `Request a ${combo.brandName} ${scopedLabel}`) : serviceEnquiryLabel(combo.serviceSlug, combo.brandName === 'Mercedes-Benz' ? 'Mercedes' : combo.brandName);
   const otherServices = getServicesForBrand(combo.brandSlug).filter((s) => s.serviceSlug !== combo.serviceSlug);
   const relatedMercedesContent = combo.brandSlug === 'mercedes-benz-service-dubai'
     ? (isArabic ? MERCEDES_ARABIC_RELATED_CONTENT[combo.serviceSlug] : MERCEDES_RELATED_CONTENT[combo.serviceSlug]) ?? []
@@ -905,7 +908,7 @@ const BrandServicePage: React.FC<BrandServicePageProps> = ({
           <p className="text-gray-400 text-sm sm:text-base mb-6 sm:mb-8">
             {isArabic ? `يتم تأكيد نطاق الخدمة حسب طراز ${combo.brandName} والنظام المركب قبل الحجز.` : `Workshop scope, compatible functions and parts are confirmed for the exact ${combo.brandName} model before booking.`}
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {combo.models.length > 0 && <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {combo.models.map((m) => {
               const modelPath = combo.brandSlug === 'porsche-service-dubai'
                 ? porscheModelChipPath(m, isArabic)
@@ -920,7 +923,7 @@ const BrandServicePage: React.FC<BrandServicePageProps> = ({
                 </div>
               );
             })}
-          </div>
+          </div>}
         </div>
       </section>
 
@@ -1042,7 +1045,7 @@ const BrandServicePage: React.FC<BrandServicePageProps> = ({
                 className="card-premium group flex flex-col justify-between rounded-2xl p-4 sm:p-5 transition-all duration-300"
               >
                 <span className="text-off-white font-bold text-sm sm:text-base leading-tight group-hover:text-burnt-orange">
-                  {combo.brandName} {isArabic ? serviceNamesArabic[s.serviceSlug] ?? s.label : s.label}
+                  {combo.brandName} {getElectrifiedServiceLabel(combo.brandSlug, s.serviceSlug, isArabic) ?? (isArabic ? serviceNamesArabic[s.serviceSlug] ?? s.label : s.label)}
                 </span>
                 <ArrowRight className={`w-4 h-4 text-burnt-orange mt-3 ${isArabic ? 'rotate-180' : ''}`} />
               </Link>

@@ -295,7 +295,7 @@ const AboutUs = () => {
               {
                 icon: Zap,
                 title: isArabic ? 'طلبات خدمة السيارات الصينية والكهربائية' : 'Chinese & Electric Vehicle Enquiries',
-                text: isArabic ? 'يمكن الاستفسار عن فحص وخدمة سيارات مثل Zeekr وBYD وHongqi وJetour وROX. يؤكد الفريق نطاق العمل بعد معرفة الطراز والمشكلة المطلوبة.' : 'Owners of vehicles such as Zeekr, BYD, Hongqi, Jetour and ROX can request an inspection or service enquiry. The available scope is confirmed after the model and concern are reviewed.',
+                text: isArabic ? 'يمكن الاستفسار عن فحص وخدمة سيارات مثل BYD وJetour وROX. يؤكد الفريق نطاق العمل بعد معرفة الطراز والمشكلة المطلوبة.' : 'Owners of vehicles such as BYD, Jetour and ROX can request an inspection or service enquiry. The available scope is confirmed after the model and concern are reviewed.',
               },
               {
                 icon: Gauge,

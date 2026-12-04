@@ -232,7 +232,6 @@ export function buildService(opts: {
     serviceType,
     description,
     url,
-    inLanguage: languageForUrl(url),
     ...(image
       ? {
           image: {

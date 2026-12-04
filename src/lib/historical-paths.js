@@ -1,9 +1,4 @@
-// Match LegacyRedirectHandler's existing WordPress/feed cleanup exactly.
-// These exceptions preserve history; they are not generic missing-page redirects.
-export const isHistoricalPath = (path) => [
-  /^\/feed$/, /^\/comments\/feed$/, /^\/blog\/feed$/,
-  /\/feed\/rss2?$/, /^\/search(\/.*)?$/,
-  /^\/wp-(admin|login|content|includes).*$/,
-  /^\/category(\/.*)?$/, /^\/tag(\/.*)?$/,
-  /^\/author(\/.*)?$/, /^\/attachment(\/.*)?$/,
-].some(pattern => pattern.test(path));
+export const normalizeContentPath = (path) => path.replace(/\/{2,}/g, '/').toLowerCase().replace(/\/+$/, '') || '/';
+
+// Hold the exact established variants until Search Console confirms ownership.
+export const isPreservedOilPath = (path) => /^\/(?:ar\/)?services\/mercedes-oil-change-dubai\/$/.test(path);

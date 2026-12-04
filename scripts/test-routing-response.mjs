@@ -4,20 +4,15 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { handleRequest } from '../cloudflare/production-seo-router.js';
 import { aliases } from '../cloudflare/mercedes-seo-router.js';
-import { validPaths, legacyPaths, localizedFallbacks } from '../cloudflare/routing-response-data.js';
+import { validPaths, localizedFallbacks } from '../cloudflare/routing-response-data.js';
+import { permanentRedirects } from '../cloudflare/hosting-route-policy.js';
 
 const root = process.cwd();
-const output = path.join(root, 'outputs/b0-a');
-const normalize = value => value.replace(/\/{2,}/g, '/').toLowerCase().replace(/\/+$/, '') || '/';
-const generic = await readFile('cloudflare/digitec-seo-router.js', 'utf8');
-const existingRedirects = new Map(JSON.parse(generic.match(/const PERMANENT_REDIRECTS = new Map\((\[.*\])\);/)[1]));
-// Reconstruct the existing static origin, including its erroneous SPA fallback.
-// The production entry point, not the unrelated generic Worker, is under test.
+const output = path.join(root, 'release-qa.local', 'routing-response');
+// Serve generated route documents with the observed static origin fallback.
+// The edge entry point owns redirects in this fixture.
 export async function originFetch(request) {
   const url = new URL(request.url);
-  const pathname = normalize(url.pathname);
-  const target = existingRedirects.get(pathname);
-  if (target && !/[:*]/.test(pathname)) return Response.redirect(`https://digitecme.com${target}${url.search}`, 308);
   let filename = path.join(root, 'dist', url.pathname.replace(/^\/+/, ''));
   if (!path.extname(filename)) filename = path.join(filename, 'index.html');
   let body;
@@ -65,9 +60,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve('scripts/t
   for(const [route,method,status,type] of [['/external-legacy','GET',301,'text/html'],['/origin-error','GET',503,'text/html'],['/asset.svg','GET',200,'image/svg+xml'],['/api/check','GET',200,'application/json'],['/functions/check','POST',201,'application/json'],['/whatever','POST',200,'text/html']]) {
     const result=await handleRequest(new Request('https://digitecme.com'+route,{method}),async()=>new Response('preserved',{status,headers:{'content-type':type,...(status===301?{location:'https://digitecme.com/about'}:{})}}));assert.equal(result.status,status);assert.equal(await result.text(),'preserved');
   }
-  const {handleRequest:before}=await import('../outputs/b0-a/baseline/cloudflare/production-seo-router.js');
-  for(const route of legacyPaths){if(localizedFallbacks.some(([source])=>source===route))continue; const request=new Request('https://digitecme.com'+route);const a=await before(request,originFetch);const b=await handleRequest(request,originFetch);assert.equal(a.status,b.status,route);assert.equal(a.headers.get('location'),b.headers.get('location'),route);}
+  for (const [route, target] of permanentRedirects) {
+    const result = await inspect(route + '?tag=a&tag=b');
+    assert.equal(result.chain.length, 1, route);
+    assert.equal(result.chain[0].status, 308, route);
+    assert.equal(result.final_url, `https://digitecme.com${target}?tag=a&tag=b`, route);
+    assert.equal(result.status, 200, route);
+  }
   for(const [name,result] of Object.entries({negative:negativeResults,valid:validResults,localized:localizedResults,aliases:aliasResults}))await writeFile(path.join(output,`after-${name}.json.gz`),gzipSync(JSON.stringify(result)));
-  const summary={passed:true,validPages:validResults.length,negativeGetAndHead:negativeResults.length,localizedRedirects:localizedResults.length,mercedesAliases:aliasResults.length,preservedLegacyPaths:legacyPaths.length,originPassthroughCases:6};
+  const summary={passed:true,validPages:validResults.length,negativeGetAndHead:negativeResults.length,localizedRedirects:localizedResults.length,mercedesAliases:aliasResults.length,verifiedPermanentAliases:permanentRedirects.length,originPassthroughCases:6};
   await writeFile(path.join(output,'routing-tests.json'),JSON.stringify(summary,null,2));console.log(summary);
 }

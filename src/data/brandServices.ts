@@ -527,7 +527,7 @@ Object.assign(BRAND_PROFILES, {
     brakeSystem: 'Subaru ABS and Vehicle Dynamics Control systems with Brembo packages on performance models',
     suspensionType: 'Symmetrical AWD chassis systems with sport suspension on WRX and BRZ models',
   }),
-  'tesla-service-dubai': createAdditionalServiceProfile('tesla-service-dubai', 'Tesla', ['Model S', 'Model 3', 'Model X', 'Model Y', 'Cybertruck'], 'Tesla-compatible service diagnostics with high-voltage safety procedures and live-data testing', 'high-voltage battery, inverter, and electric motor platforms', 'single-speed reduction gear and dual-motor all-wheel-drive systems', {
+  'tesla-service-dubai': createAdditionalServiceProfile('tesla-service-dubai', 'Tesla', ['Model S', 'Model 3', 'Model X', 'Model Y', 'Cybertruck'], 'Tesla diagnostic access and supported functions confirmed for the exact vehicle', 'high-voltage battery, inverter, and electric motor platforms', 'single-speed reduction gear and dual-motor all-wheel-drive systems', {
     engineCodes: ['electric drive unit', 'high-voltage battery'],
     oilSpec: 'model-specific electric drive-unit fluid where scheduled',
     transmissionFluid: 'Tesla-specified drive-unit fluid',
@@ -536,7 +536,7 @@ Object.assign(BRAND_PROFILES, {
     acRefrigerant: 'model-specific refrigerant confirmed from the vehicle label before service',
     climateNote: 'Tesla battery cooling, air conditioning, suspension, tyres, brakes, and low-voltage systems are checked for Dubai heat and high cabin-cooling demand.',
   }),
-  'byd-service-dubai': createAdditionalServiceProfile('byd-service-dubai', 'BYD', ['ATTO 3', 'Dolphin', 'Seal', 'Sealion 7', 'Song Plus', 'Tang'], 'BYD-compatible diagnostics with high-voltage safety procedures, live-data testing, and module checks', 'high-voltage electric, plug-in hybrid, and DM-i powertrain platforms', 'single-speed electric drive units and hybrid transaxle systems', {
+  'byd-service-dubai': createAdditionalServiceProfile('byd-service-dubai', 'BYD', ['ATTO 3', 'Dolphin', 'Seal', 'Sealion 7', 'Song Plus', 'Tang'], 'BYD diagnostic access and supported functions confirmed for the exact vehicle', 'high-voltage electric, plug-in hybrid, and DM-i powertrain platforms', 'single-speed electric drive units and hybrid transaxle systems', {
     engineCodes: ['e-Platform electric drive', 'DM-i hybrid system'],
     oilSpec: 'engine oil matched to the vehicle-specific requirement on hybrid models',
     transmissionFluid: 'electric drive-unit or hybrid transaxle fluid matched to the vehicle-specific requirement',

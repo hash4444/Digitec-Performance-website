@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { isPreservedOilPath } from '../src/lib/historical-paths.js';
 
 const workerFile = path.join(process.cwd(), 'dist', '_worker.js');
 const { handleRequest } = await import(`${pathToFileURL(workerFile).href}?test=${Date.now()}`);
@@ -64,14 +65,16 @@ assert.equal(removedUrls.length, 194);
 for (const removedUrl of removedUrls) {
   response = await request(removedUrl);
   assert.equal(response.status, 410, `${removedUrl} should be gone`);
-  assert.equal(response.headers.get('x-robots-tag'), null);
-  assert.match(await response.text(), /Page Not Found/);
+  const language = new URL(removedUrl).pathname.startsWith('/ar/') ? 'ar' : 'en';
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, follow');
+  assert.equal(response.headers.get('content-language'), language);
+  assert.match(await response.text(), /<h1[^>]*>404<\/h1>/);
 }
 
 response = await request('https://digitecme.com/not-a-real-page-seo-status-test');
 assert.equal(response.status, 404);
 assert.equal(response.headers.get('x-robots-tag'), 'noindex, follow');
-assert.match(await response.text(), /Page Not Found/);
+assert.match(await response.text(), /<h1[^>]*>404<\/h1>/);
 
 response = await request('https://digitecme.com/images/hero-bg.png');
 assert.equal(response.status, 200);
@@ -123,8 +126,13 @@ for (const [source, target] of aliases) {
 }
 for (const target of canonicalPaths) {
   const result = await mercedesRequest(new Request(`https://digitecme.com${target}/?utm_campaign=test`), assetFetch);
-  assert.equal(result.status, 308);
-  assert.equal(result.headers.get('location'), `https://digitecme.com${target}?utm_campaign=test`);
+  if (isPreservedOilPath(target + '/')) {
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get('location'), null);
+  } else {
+    assert.equal(result.status, 308);
+    assert.equal(result.headers.get('location'), `https://digitecme.com${target}?utm_campaign=test`);
+  }
 }
 for (const url of ['https://digitecme.com/unrelated-missing-page', 'http://www.digitecme.com/about/', 'https://digitecme.com/services/mercedes-repair-dubai/extra', 'https://other.example/services/mercedes-repair-dubai']) {
   let forwarded;
