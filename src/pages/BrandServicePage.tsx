@@ -23,6 +23,9 @@ import { getR1ServiceContent } from '@/data/r1ServiceContent';
 import { getR11RangeRoverBodyContent } from '@/data/r11RangeRoverBodyContent';
 import { ServiceOptimizationContent, useOptimizedServiceSeo } from '@/components/ServiceOptimizationContent';
 import { ServiceEditorialBoundary, type ServiceEditorialProps } from '@/components/ServiceEditorialBoundary';
+import { BrandServiceEditorialBoundary } from '@/components/BrandServiceEditorialBoundary';
+import type { ServiceLocaleCopy } from '@/data/service-optimization/types';
+import { alignElectrifiedServiceHeading, preliminaryServiceReview, qualifyFittedPowertrain } from '@/data/brand-service-optimization/scope';
 import {
   Accordion,
   AccordionContent,
@@ -533,11 +536,12 @@ const lamborghiniServiceOverride = (combo: NonNullable<ReturnType<typeof getBran
   return { ...combo, ...shared };
 };
 
-const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorialProps> = ({
+const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorialProps & { l5Copy?: ServiceLocaleCopy }> = ({
   brandSlugOverride,
   serviceSlugOverride,
   canonicalPath,
   optimization,
+  l5Copy,
 }) => {
   const { isArabic, localizedPath } = useLocale();
   const { brandSlug: routeBrandSlug, serviceSlug: routeServiceSlug } = useParams<{ brandSlug: string; serviceSlug: string }>();
@@ -612,7 +616,11 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
   const r11BodyContent = getR11RangeRoverBodyContent(diagnosticCombo, isArabic);
   const r1ServiceContent = r11BodyContent ?? getR1ServiceContent(diagnosticCombo, isArabic);
   const routeCombo = refinePorscheP2Service(r1ServiceContent?.combo ?? diagnosticCombo, isArabic);
-  const combo = routeCombo ? applyElectrifiedServiceCopy(routeCombo, isArabic) : undefined;
+  const electrifiedCombo = routeCombo ? applyElectrifiedServiceCopy(routeCombo, isArabic) : undefined;
+  const preliminary = electrifiedCombo ? preliminaryServiceReview(electrifiedCombo, isArabic) : undefined;
+  const fitted = electrifiedCombo && !preliminary ? qualifyFittedPowertrain(electrifiedCombo, isArabic) : undefined;
+  const electrifiedHeading = electrifiedCombo ? alignElectrifiedServiceHeading(electrifiedCombo, isArabic) : undefined;
+  const combo = preliminary ?? fitted?.combo ?? electrifiedHeading ?? electrifiedCombo;
   const brand = brandSlug ? getBrandBySlug(brandSlug) : undefined;
   const profile = brandSlug ? BRAND_PROFILES[brandSlug] : undefined;
   const mercedesServiceMedia = combo && !isArabic && combo.brandSlug === 'mercedes-benz-service-dubai'
@@ -626,7 +634,7 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
 
   const jsonLd = React.useMemo(() => {
     if (!combo || !brand || !profile) return undefined;
-    const schemaDescription = combo.metaDescription;
+    const schemaDescription = l5Copy?.description ?? combo.metaDescription;
     const schemaImage = mercedesServiceMedia?.src ?? brand.logo ?? undefined;
     const breadcrumb = buildBreadcrumb(url, [
       { name: isArabic ? 'الرئيسية' : 'Home', url: `${SITE_URL}${isArabic ? '/ar' : '/'}` },
@@ -636,7 +644,7 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
     ]);
     const webPage = buildWebPage({
       url,
-      name: combo.h1,
+      name: l5Copy?.heading ?? combo.h1,
       description: schemaDescription,
       breadcrumbId: `${url}#breadcrumb`,
       primaryImage: schemaImage,
@@ -648,8 +656,8 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
     });
     const service = buildService({
       url,
-      name: combo.h1,
-      serviceType: `${combo.brandName} ${combo.serviceType}`,
+      name: l5Copy?.heading ?? combo.h1,
+      serviceType: l5Copy?.heading ?? `${combo.brandName} ${combo.serviceType}`,
       description: schemaDescription,
       image: schemaImage,
       brand: combo.brandName,
@@ -657,11 +665,11 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
     });
     const faq = buildFAQ(url, combo.faqs);
     return pageGraph([webPage, breadcrumb, brandEntity, service, ...(faq ? [faq] : [])]);
-  }, [combo, brand, isArabic, mercedesServiceMedia, profile, url]);
+  }, [combo, brand, isArabic, l5Copy, mercedesServiceMedia, profile, url]);
 
   useOptimizedServiceSeo({
-    title: combo ? combo.metaTitle : isArabic ? 'خدمة السيارات | مركز ديجي-تك' : 'Brand Service | Digi-Tec Performance Centre',
-    description: combo ? combo.metaDescription : isArabic ? 'خدمة متخصصة للسيارات في دبي لدى مركز ديجي-تك.' : 'Specialist brand service in Dubai at Digi-Tec Performance Centre.',
+    title: l5Copy?.title ?? (combo ? combo.metaTitle : isArabic ? 'خدمة السيارات | مركز ديجي-تك' : 'Brand Service | Digi-Tec Performance Centre'),
+    description: l5Copy?.description ?? (combo ? combo.metaDescription : isArabic ? 'خدمة متخصصة للسيارات في دبي لدى مركز ديجي-تك.' : 'Specialist brand service in Dubai at Digi-Tec Performance Centre.'),
     canonical: combo ? url : `${SITE_URL}/services`,
     noindex: !combo || !brand || !profile,
     hasArabicVersion: !(combo?.brandSlug === 'rox-service-dubai' && combo.serviceSlug === 'soft-close-door-installation'),
@@ -674,8 +682,8 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
 
   const whatsappHref = `https://wa.me/97143402223?text=${encodeURIComponent(combo.whatsAppMessage)}`;
   const scopedLabel = getElectrifiedServiceLabel(combo.brandSlug, combo.serviceSlug, isArabic);
-  const enquiryLabel = scopedLabel ? (isArabic ? `استفسر عن ${scopedLabel}` : `Request a ${combo.brandName} ${scopedLabel}`) : serviceEnquiryLabel(combo.serviceSlug, combo.brandName === 'Mercedes-Benz' ? 'Mercedes' : combo.brandName);
-  const otherServices = getServicesForBrand(combo.brandSlug).filter((s) => s.serviceSlug !== combo.serviceSlug);
+  const enquiryLabel = preliminary ? (isArabic ? 'استفسر عن إمكانية الفحص' : 'Discuss a preliminary assessment') : scopedLabel ? (isArabic ? `استفسر عن ${scopedLabel}` : `Request a ${combo.brandName} ${scopedLabel}`) : serviceEnquiryLabel(combo.serviceSlug, combo.brandName === 'Mercedes-Benz' ? 'Mercedes' : combo.brandName);
+  const otherServices = preliminary ? [] : getServicesForBrand(combo.brandSlug).filter((s) => s.serviceSlug !== combo.serviceSlug);
   const relatedMercedesContent = combo.brandSlug === 'mercedes-benz-service-dubai'
     ? (isArabic ? MERCEDES_ARABIC_RELATED_CONTENT[combo.serviceSlug] : MERCEDES_RELATED_CONTENT[combo.serviceSlug]) ?? []
     : [];
@@ -720,7 +728,7 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
   return (
     <div className="site-page min-h-screen bg-black text-off-white">
       <Header />
-      <main>
+      <main data-l5-preliminary={preliminary ? 'true' : undefined} data-l5-electrified={electrifiedHeading ? 'true' : undefined}>
 
       {/* Breadcrumbs */}
       <nav aria-label="Breadcrumb" className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 text-xs sm:text-sm text-gray-400">
@@ -748,16 +756,16 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
                 )}
               </div>
               <span className="home-kicker">
-                {isArabic ? `متخصصون في ${combo.brandName}` : `${combo.brandName} Specialists`}
+                {preliminary ? (isArabic ? 'مراجعة أولية قبل الحجز' : 'Preliminary vehicle review') : isArabic ? `متخصصون في ${combo.brandName}` : `${combo.brandName} Specialists`}
               </span>
             </div>
             <h1 className="mb-5 max-w-4xl text-[clamp(2.65rem,5vw,5.1rem)] font-semibold leading-[0.98] tracking-[-0.05em]">
-            {optimization?.heading ?? combo.h1}
+            {l5Copy?.heading ?? optimization?.heading ?? combo.h1}
             </h1>
             <p className="mb-8 max-w-2xl text-base leading-8 text-white/58 sm:text-lg">
-              {combo.heroCopy}
+              {fitted ? <>{l5Copy?.intro ?? combo.heroCopy}<span data-l5-fitment="true" className="mt-3 block">{fitted.notice}</span></> : l5Copy?.intro ?? combo.heroCopy}
             </p>
-            {!isArabic && combo.serviceSlug === 'body-repair' && <p className="mb-7 max-w-2xl text-base leading-8 text-white/65">
+            {!preliminary && !isArabic && combo.serviceSlug === 'body-repair' && <p className="mb-7 max-w-2xl text-base leading-8 text-white/65">
               For shallow finish marks, start with <Link to="/services/car-polishing-dubai" className="text-burnt-orange underline">polishing and paint correction assessment</Link>. After any necessary repair, compare <Link to="/services/paint-protection-film" className="text-burnt-orange underline">paint protection film</Link> and <Link to="/services/ceramic-coating" className="text-burnt-orange underline">ceramic coating</Link>; paint condition and product requirements determine suitable timing.
             </p>}
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
@@ -787,9 +795,9 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
       <nav aria-label={isArabic ? 'في هذه الصفحة' : 'On this page'} className="border-b border-white/10 bg-black">
           <div className="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 py-3 sm:px-6">
             {[
-              [isArabic ? 'الأعراض' : 'Symptoms', '#service-symptoms'],
+              ...(!preliminary ? [[isArabic ? 'الأعراض' : 'Symptoms', '#service-symptoms']] : []),
               ...(mercedesServiceScope || r1ServiceContent ? [[isArabic ? 'نطاق الفحص' : 'Scope', '#service-scope']] : []),
-              [isArabic ? 'خطوات الفحص' : 'Process', '#service-process'],
+              ...(!preliminary ? [[isArabic ? 'خطوات الفحص' : 'Process', '#service-process']] : []),
               ...(relatedAuthorityContent.length && (!isArabic || combo.brandSlug === 'mercedes-benz-service-dubai') ? [[isArabic ? 'أدلة مرتبطة' : 'Guides', '#service-guides']] : []),
               [isArabic ? 'الأسئلة الشائعة' : 'FAQs', '#service-faqs'],
               [isArabic ? 'الحجز' : 'Book', '#service-booking'],
@@ -801,7 +809,7 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
           </div>
         </nav>
       {/* Symptoms */}
-      <section id="service-symptoms" className="scroll-mt-24 py-12 sm:py-16 bg-black border-t border-white/5">
+      {!preliminary && <section id="service-symptoms" className="scroll-mt-24 py-12 sm:py-16 bg-black border-t border-white/5">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <h2 className="text-2xl sm:text-4xl font-black mb-6 sm:mb-8">
             {isArabic ? <>متى تحجز <span className="text-burnt-orange">{combo.serviceName} {combo.brandName}</span>؟</> : <>When to Book <span className="text-burnt-orange">{combo.brandName} {combo.serviceName}</span></>}
@@ -815,7 +823,7 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {r1ServiceContent && (
         <section id="service-scope" data-r1-service-scope className="scroll-mt-24 border-t border-white/5 bg-gradient-to-br from-charcoal/35 to-black py-12 sm:py-16">
@@ -930,7 +938,7 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
       </section>
 
       {/* Process */}
-      <section id="service-process" className="scroll-mt-24 py-12 sm:py-16 bg-black border-t border-white/5">
+      {!preliminary && <section id="service-process" className="scroll-mt-24 py-12 sm:py-16 bg-black border-t border-white/5">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <h2 className="text-2xl sm:text-4xl font-black mb-6 sm:mb-10">
             {isArabic ? <>خطوات <span className="text-burnt-orange">{combo.serviceName}</span></> : <>Our <span className="text-burnt-orange">{combo.serviceName}</span> Process</>}
@@ -947,7 +955,7 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Parts */}
       {!isArabic && combo.brandSlug === 'bentley-service-dubai' && combo.serviceSlug === 'electrical-repair' && <BentleyCameraSection />}
@@ -1034,7 +1042,7 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
           <div className="flex items-center gap-3 mb-6 sm:mb-8">
             <Wrench className="w-6 h-6 sm:w-8 sm:h-8 text-burnt-orange" />
             <h2 className="text-2xl sm:text-4xl font-black">
-              {isArabic ? <>المزيد من خدمات <span className="text-burnt-orange">{combo.brandName}</span></> : <>More <span className="text-burnt-orange">{combo.brandName}</span> Services</>}
+              {preliminary ? (isArabic ? 'الصفحة الرئيسية للعلامة' : 'Brand overview') : isArabic ? <>المزيد من خدمات <span className="text-burnt-orange">{combo.brandName}</span></> : <>More <span className="text-burnt-orange">{combo.brandName}</span> Services</>}
             </h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
@@ -1057,7 +1065,7 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
               className="group flex flex-col justify-between bg-burnt-orange/10 border border-burnt-orange/30 hover:bg-burnt-orange/20 rounded-2xl p-4 sm:p-5 transition-all duration-300"
             >
               <span className="text-off-white font-bold text-sm sm:text-base leading-tight">
-                {isArabic ? `جميع خدمات ${combo.brandName}` : `All ${combo.brandName} Services`}
+                {preliminary ? combo.brandName : isArabic ? `جميع خدمات ${combo.brandName}` : `All ${combo.brandName} Services`}
               </span>
               <ArrowRight className={`w-4 h-4 text-burnt-orange mt-3 ${isArabic ? 'rotate-180' : ''}`} />
             </Link>
@@ -1069,8 +1077,8 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
       <div id="service-booking" className="scroll-mt-24">
         {ecuElectronicsContent && <div className="mx-auto max-w-5xl px-4 pt-12 sm:px-6"><EcuElectronicsEnquiryPanel content={ecuElectronicsContent} isArabic={isArabic} /></div>}
         {diagnosticAcMode ? <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16"><DiagnosticAcEnquiryPanel mode={diagnosticAcMode} isArabic={isArabic} whatsappHref={whatsappHref} brandSlug={brandSlug} /></div> : repairContent ? <RepairEnquiryPanel content={repairContent} isArabic={isArabic} whatsappHref={whatsappHref} /> : <FinalCTA
-          title={`${combo.brandName} ${combo.serviceName}: discuss the next step`}
-          description={combo.brandSlug === 'mercedes-benz-service-dubai' && combo.serviceSlug === 'engine-diagnostics'
+          title={preliminary ? (isArabic ? 'أرسل تفاصيل السيارة قبل زيارة الورشة' : 'Discuss the vehicle before arranging a visit') : `${combo.brandName} ${combo.serviceName}: discuss the next step`}
+          description={preliminary ? combo.heroCopy : combo.brandSlug === 'mercedes-benz-service-dubai' && combo.serviceSlug === 'engine-diagnostics'
             ? 'Send the model, year, VIN, exact warning or symptom, when it occurs and any coding or programming request. We will confirm the appropriate first diagnostic stage and available access.'
             : combo.brandSlug === 'mercedes-benz-service-dubai' && combo.serviceSlug === 'oil-change'
               ? 'Send the model, year, VIN, mileage, ASSYST message and any oil warning or leak. We will confirm the oil approval, itemized scope and appointment availability.'
@@ -1083,7 +1091,7 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
           href={whatsappHref}
         />}
       </div>
-        <ServiceOptimizationContent copy={optimization} standalone />
+        {l5Copy ? <ServiceOptimizationContent copy={{ ...l5Copy, intro: undefined }} standalone brandService /> : <ServiceOptimizationContent copy={optimization} standalone />}
       </main>
       <Footer />
     </div>
@@ -1092,11 +1100,18 @@ const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorial
 
 export default function BrandServicePage(props: BrandServicePageProps) {
   const { englishPath } = useLocale();
+  const { brandSlug, serviceSlug } = useParams<{ brandSlug: string; serviceSlug: string }>();
   const path = englishPath.replace(/\/$/, '');
   // Only the existing Mercedes service owners and the ROX installation may opt in.
   const serviceId = props.brandSlugOverride === 'mercedes-benz-service-dubai' && path.startsWith('/services/mercedes-')
     ? path.slice('/services/'.length)
     : path === '/brands/rox-service-dubai/soft-close-door-installation' ? 'soft-close-door-installation' : undefined;
-  if (!serviceId) return <BrandServicePageContent {...props} />;
+  if (!serviceId) {
+    return (
+      <BrandServiceEditorialBoundary brandSlug={brandSlug} serviceSlug={serviceSlug}>
+        {copy => <BrandServicePageContent {...props} l5Copy={copy} />}
+      </BrandServiceEditorialBoundary>
+    );
+  }
   return <ServiceEditorialBoundary id={serviceId}>{optimization => <BrandServicePageContent {...props} optimization={optimization} />}</ServiceEditorialBoundary>;
 }

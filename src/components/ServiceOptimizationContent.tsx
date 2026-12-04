@@ -6,16 +6,18 @@ interface Props {
   copy?: ServiceLocaleCopy;
   standalone?: boolean;
   brand?: boolean;
+  brandService?: boolean;
 }
 
 /** Renders authored guidance in initial HTML. Existing booking controls remain separate. */
-export function ServiceOptimizationContent({ copy, standalone, brand }: Props) {
+export function ServiceOptimizationContent({ copy, standalone, brand, brandService }: Props) {
   if (!copy) return null;
 
   return (
     <div
-      data-service-optimization={brand ? undefined : 'true'}
+      data-service-optimization={brand || brandService ? undefined : 'true'}
       data-brand-optimization={brand ? 'true' : undefined}
+      data-brand-service-optimization={brandService ? 'true' : undefined}
       className={standalone ? 'mx-auto max-w-5xl space-y-8 px-5 py-12 sm:px-8 sm:py-16' : 'space-y-8'}
     >
       {copy.intro && <p className="text-lg leading-relaxed">{copy.intro}</p>}
