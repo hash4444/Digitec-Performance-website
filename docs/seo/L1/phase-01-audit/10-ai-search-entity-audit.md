@@ -1,0 +1,36 @@
+# L1.1 AI search and entity audit
+
+**Archive reconstruction of the 4 December 2026 GST baseline.** This report was rebuilt from surviving L1.1 records. The later L2 entity architecture corroborates the relationship design and is identified separately where used. No new crawl, publication, or AI product test was run for this reconstruction. [Executive summary](01-executive-summary.md) · [Technical architecture audit](02-technical-architecture-audit.md)
+
+## Retrieval and rendered content
+
+The deployment-matching build at `cadfaf6` generated 1,256 content routes and a 1,005-URL sitemap. The audit also identified 1,256 genuine live content routes, of which 251 had a noindex policy. The audit found one H1, title, description and self-canonical in the initial HTML for each genuine live content page. The live HTML anchor graph had no orphan routes with the HTML sitemap included and a maximum recorded depth of three. The prerendered documents give crawlers headings, text and links before React hydrates. [Technical architecture audit](02-technical-architecture-audit.md) · [URL inventory](03-url-inventory.csv)
+
+HTTP behavior limited that advantage on some paths. The historical `/services/performance-tuning-dubai/` returned HTTP 200 and the homepage canonical and body, then navigated to `/tuning` in the browser. Tested unknown paths also returned homepage HTML before the browser displayed an error. Protect the canonical tuning destination and specialist routes by verifying direct HTTP status, final content and canonical ownership. [Technical architecture audit](02-technical-architecture-audit.md) · [Issue register](12-seo-issue-register.csv)
+
+The tuning configurator's selections and plots depend on browser interaction. Where a choice affects an owner's decision, review whether approved prerequisites, fitment boundaries and next steps can sit in ordinary HTML beside the interaction. Put material facts in text beside their images or charts. Test the reading order and representative links with JavaScript disabled, then compare the hydrated view. [Issue L11-019](12-seo-issue-register.csv) · [Phase 2 recommendations](13-phase-02-recommendations.md)
+
+## Workshop identity and structured data
+
+The audited site describes one DIGI-TEC workshop in Al Quoz Industrial Area 3, Dubai. Shared markup uses stable `#organization`, `#business` and `#website` identifiers on the apex host. The workshop graph uses `AutoRepair` and `AutomotiveBusiness`, with an address, phone, social references and an offer catalog. Service pages can reference the same provider. Preserve the identifiers and have the owner reconcile the public and legal names, regular and exceptional hours, customer entrance, Maps link and citation discrepancies before publishing new business facts. [Local SEO audit](09-local-seo-google-maps-audit.md) · [L2 entity architecture](../../L2/14-ai-search-entity-architecture.md)
+
+The live HTML inventory recorded zero JSON-LD parse errors. Vocabulary and factual parity need their own review. The technical audit flags `inLanguage` on the general `Service` node and recommends retaining page language on `WebPage` while reviewing the service markup. The Tesla hub's observed oil-change heading and engine-repair offer conflict with its EV scope, and unsupported Zeekr and Hongqi references in About and generic service copy create misleading relationships. Validate visible copy, offers and enquiry labels together. [Technical architecture audit](02-technical-architecture-audit.md) · [Unsupported-brand audit](07-unsupported-brand-audit.md) · [Relationship matrix](06-brand-service-symptom-matrix.csv)
+
+## Service relationships, language and workshop evidence
+
+| Relationship | Baseline evidence and review |
+| --- | --- |
+| Manufacturer → model → fitted system | Existing coverage includes Mercedes COMAND and MBUX, Cadillac CUE, BMW iDrive and Porsche PDK. Explain which generation, market, powertrain or installed system changes the answer. Use the exact manufacturer terminology in headings and descriptive links where supported. |
+| Reported symptom → diagnostic service | Existing Mercedes symptom guides give readers a dedicated resource before enquiry. Use a short explanation of plausible causes and what the inspection can establish. Link the guide to the relevant published service. |
+| Component → workshop operation | Scope inspection, repair, replacement, programming and referral separately. A valid route or a Search Console impression supplies evidence about coverage or exposure. The workshop must verify the supported operation and exact fitment. |
+| English / Arabic → canonical destination | Keep the same workshop identity in both languages. Review Arabic technical terminology and anchors. Check reciprocal hreflang on actual equivalents and preserve established English-only specialist paths. |
+
+[Keyword coverage](04-service-keyword-coverage.csv) · [Relationship matrix](06-brand-service-symptom-matrix.csv) · [Technical architecture audit](02-technical-architecture-audit.md) · [L2 entity architecture](../../L2/14-ai-search-entity-architecture.md)
+
+The editorial issue register identifies organization or workshop-team attribution on most articles and leaves author and case provenance for approval. Prioritize direct answers that cover the customer's question, what the technician checks, what can change the repair decision and how to enquire. For workshop photographs and cases, confirm ownership and permission, identify the vehicle and operation accurately, and publish dated reviewer and outcome details where evidence supports them. The image inventory measured markup accessibility. It did not establish image provenance or case authenticity. [Issue L11-019](12-seo-issue-register.csv) · [Executive summary](01-executive-summary.md) · [Phase 2 recommendations](13-phase-02-recommendations.md)
+
+## Discovery and measurement
+
+The build includes `robots.txt`, XML and HTML sitemaps, and `llms.txt`. The audit documented public crawling directives and separately recorded route-level indexability. Review verified crawler and edge logs before drawing conclusions about bot access. Treat a sitemap or directory listing as discovery evidence. AI answers, source citations and referral traffic require separate observations by product, prompt, locale and date. FAQ markup and `llms.txt` offer no visibility guarantee. [Technical architecture audit](02-technical-architecture-audit.md) · [L2 entity architecture](../../L2/14-ai-search-entity-architecture.md)
+
+Source review identified existing assistant tools for listing services and brands, giving contact information and building a customer-initiated booking link. Keep their outputs aligned with approved public information and preserve the existing link behavior. Measure observed referrals and enquiry interactions with their attribution limits. Search Console query and page tables are independent aggregates and cannot establish a query-to-page match or AI citation. The L1.1 baseline did not establish authenticated GA4 referral or completed booking totals. [Technical architecture audit](02-technical-architecture-audit.md) · [Performance baseline](11-performance-baseline.md) · [4 December Search Console analysis](14-search-console-dec-04-analysis.md)
