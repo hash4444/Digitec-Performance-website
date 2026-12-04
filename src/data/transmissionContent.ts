@@ -1,7 +1,7 @@
 export const TRANSMISSION_PATH = '/services/transmission-repair-dubai';
-export const TRANSMISSION_TITLE = 'Transmission Repair Dubai | Gearbox Specialists | DIGI-TEC';
-export const TRANSMISSION_DESCRIPTION = 'Transmission and gearbox repair in Dubai for automatic, DCT, DSG, CVT and manual systems. Diagnostics, fluid service and repair at DIGI-TEC Al Quoz.';
-export const TRANSMISSION_H1 = 'Transmission Repair & Gearbox Repair in Dubai';
+export const TRANSMISSION_TITLE = 'Transmission & Gearbox Repair Dubai | DIGI-TEC';
+export const TRANSMISSION_DESCRIPTION = 'Gearbox jerking, slipping or slow to engage? DIGI-TEC identifies the fitted transmission and checks the fault before advising on service or repair in Al Quoz.';
+export const TRANSMISSION_H1 = 'Transmission & Gearbox Repair in Dubai';
 export const TRANSMISSION_INTRO = 'Experiencing jerking, slipping gears, delayed shifting, a gearbox warning or unusual transmission noise? DIGI-TEC diagnoses supported automatic, DCT, DSG, CVT and manual systems at its Al Quoz workshop before recommending service or repair.';
 const draft = (message: string) => `https://wa.me/97143402223?text=${encodeURIComponent(`${message}\n\nMake, model and year: \nMileage: \nTransmission or gearbox, if known: \nWarning and symptoms: \nWhen it happens: \nPreferred appointment: `)}`;
 export const TRANSMISSION_WHATSAPP = draft('Hi DIGI-TEC, I would like to arrange a transmission inspection.');

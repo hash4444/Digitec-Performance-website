@@ -1,4 +1,5 @@
-import { useSeo } from '@/hooks/use-seo';
+import { ServiceOptimizationContent, useOptimizedServiceSeo } from '@/components/ServiceOptimizationContent';
+import { withServiceOptimization, type ServiceEditorialProps } from '@/components/ServiceEditorialBoundary';
 import { buildBreadcrumb, buildService, buildWebPage, pageGraph } from '@/lib/schema';
 import Header from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -9,7 +10,7 @@ import { arVrx } from '@/i18n/ar-vrx';
 const exteriorImage = { src: '/images/vrx-exterior.jpg', alt: 'Mercedes V-Class VRX exterior' };
 
 
-const VrxPage = () => {
+const VrxPage = ({ optimization }: ServiceEditorialProps) => {
   const { isArabic } = useLocale();
   const consultationAreas = isArabic ? arVrx.consultation.rows : [
     { title: 'Vehicle condition', description: 'The current vehicle and its condition are reviewed before a project scope is proposed.' },
@@ -23,7 +24,7 @@ const VrxPage = () => {
     { title: '3. Confirm the scope', description: 'Any proposed work and estimate are confirmed for that vehicle before work begins.' },
   ];
 
-  useSeo({
+  useOptimizedServiceSeo({
     title: isArabic ? arVrx.seo.title : 'Mercedes V-Class VRX Consultation Dubai | DIGI-TEC',
     description: isArabic ? arVrx.seo.description : 'Book a vehicle-specific inspection and consultation for a Mercedes V-Class VRX project at DIGI-TEC in Al Quoz, Dubai. Scope is confirmed after review.',
     canonical: `https://digitecme.com${isArabic ? '/ar' : ''}/vrx`,
@@ -55,7 +56,7 @@ const VrxPage = () => {
         }),
       ]);
     })(),
-  });
+  }, optimization);
 
   return (
     <div className="site-page min-h-screen bg-black text-off-white">
@@ -262,10 +263,11 @@ const VrxPage = () => {
         </div>
       </section>
 
-      </main>
+        <ServiceOptimizationContent copy={optimization} standalone />
+  </main>
       <Footer />
     </div>
   );
 };
 
-export default VrxPage;
+export default withServiceOptimization('vrx', VrxPage);

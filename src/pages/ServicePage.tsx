@@ -1,7 +1,8 @@
 import React from 'react';
 import { electronicsServices } from '@/data/electronicsServices';
 import { useParams, Navigate } from 'react-router-dom';
-import { useSeo } from '@/hooks/use-seo';
+import { ServiceOptimizationContent, useOptimizedServiceSeo } from '@/components/ServiceOptimizationContent';
+import { ServiceEditorialBoundary, type ServiceEditorialProps } from '@/components/ServiceEditorialBoundary';
 import Header from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { FinalCTA } from '@/components/FinalCTA';
@@ -64,7 +65,7 @@ interface ServicePageProps {
   brandPath?: string;
 }
 
-const ServicePage: React.FC<ServicePageProps> = ({ slugOverride, canonicalPath, brandPath }) => {
+const ServicePageContent: React.FC<ServicePageProps & ServiceEditorialProps> = ({ slugOverride, canonicalPath, brandPath, optimization }) => {
   const { isArabic, localizedPath } = useLocale();
   const { slug: routeSlug } = useParams<{ slug: string }>();
   const slug = slugOverride ?? routeSlug;
@@ -137,7 +138,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slugOverride, canonicalPath, 
     return pageGraph([webPage, breadcrumb, svc, ...(faq ? [faq] : [])]);
   }, [service, brandPath, isArabic, isElectronics, isProtectionService, diagnosticAcMode, url]);
 
-  useSeo({
+  useOptimizedServiceSeo({
     title: service?.metaTitle || (service ? `${service.seoKeyword} | DIGI-TEC Performance Center` : 'Service Not Found | DIGI-TEC'),
     description: service?.metaDescription || (service ? `${service.intro.slice(0, 155)}…` : ''),
     canonical: url,
@@ -146,7 +147,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slugOverride, canonicalPath, 
     ogImageAlt: service?.imageAlt,
     noindex: !service && !newSlug && !externalRedirect,
     jsonLd: serviceJsonLd,
-  });
+  }, optimization);
 
   if (externalRedirect) {
     return <Navigate to={localizedPath(externalRedirect)} replace />;
@@ -220,7 +221,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slugOverride, canonicalPath, 
             {service.category}
           </span>
           <h1 className="mb-5 max-w-4xl text-[clamp(2.75rem,5vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.05em]">
-            {service.title}
+            {optimization?.heading ?? service.title}
           </h1>
           <p className="max-w-2xl text-base leading-7 text-white/64 sm:text-lg">
             {service.description}
@@ -266,6 +267,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slugOverride, canonicalPath, 
               </div>
 
               {/* Why It Matters */}
+              <ServiceOptimizationContent copy={optimization} />
               <div>
                 <h2 className="text-2xl sm:text-3xl font-bold mb-5">{isArabic ? 'لماذا هذه الخدمة مهمة؟' : 'Why It Matters'}</h2>
                 <p className="text-gray-300 leading-relaxed text-lg">{service.whyImportant}</p>
@@ -580,8 +582,13 @@ const ServicePage: React.FC<ServicePageProps> = ({ slugOverride, canonicalPath, 
         </section>
       )}
 
-      {/* Brand pages — internal linking to boost brand hub authority for "{brand} service dubai" queries */}
-      <section className="py-14 border-t border-gray-800/50 bg-gradient-to-br from-charcoal/30 to-black">
+      {optimization ? (
+        <nav className="mx-auto max-w-6xl px-5 py-8 sm:px-8" aria-label={isArabic ? 'دليل علامات السيارات' : 'Vehicle brand directory'}>
+          <Link to="/brands" className="text-burnt-orange underline">
+            {isArabic ? 'تصفح دليل علامات السيارات' : 'Browse the vehicle brand directory'}
+          </Link>
+        </nav>
+      ) : <section className="py-14 border-t border-gray-800/50 bg-gradient-to-br from-charcoal/30 to-black">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold mb-2">
@@ -609,7 +616,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slugOverride, canonicalPath, 
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {isArabic && !brandPath && service.slug === 'paint-protection-film' && (
         <section id="ppf-quote" className="mx-auto max-w-5xl px-5 py-16 sm:px-8" aria-labelledby="ppf-quote-heading">
@@ -625,4 +632,11 @@ const ServicePage: React.FC<ServicePageProps> = ({ slugOverride, canonicalPath, 
   );
 };
 
-export default ServicePage;
+export default function ServicePage(props: ServicePageProps) {
+  const { slug } = useParams<{ slug: string }>();
+  return (
+    <ServiceEditorialBoundary id={props.brandPath ? undefined : props.slugOverride ?? slug}>
+      {optimization => <ServicePageContent {...props} optimization={optimization} />}
+    </ServiceEditorialBoundary>
+  );
+}

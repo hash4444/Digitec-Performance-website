@@ -4,7 +4,8 @@ import { Footer } from '@/components/Footer';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import PaintAssessmentForm from '@/components/PaintAssessmentForm';
 import PaintCorrectionProjects from '@/components/PaintCorrectionProjects';
-import { useSeo } from '@/hooks/use-seo';
+import { ServiceOptimizationContent, useOptimizedServiceSeo } from '@/components/ServiceOptimizationContent';
+import { withServiceOptimization, type ServiceEditorialProps } from '@/components/ServiceEditorialBoundary';
 import { buildBreadcrumb, buildService, buildWebPage, pageGraph, SITE_URL } from '@/lib/schema';
 import { brands } from '@/data/brands';
 import { PAINT_CORRECTION_PATH, PAINT_CORRECTION_TITLE, PAINT_CORRECTION_H1, PAINT_CORRECTION_DESCRIPTION, PAINT_ASSESSMENT_HREF, PAINT_PHOTO_HREF, paintBrandNames, paintFaqs, paintProblems, paintServiceLevels } from '@/data/paintCorrectionContent';
@@ -23,8 +24,8 @@ function ContactLink({ children = 'WhatsApp DIGI-TEC', placement, photo = false 
   return <a href={photo ? PAINT_PHOTO_HREF : PAINT_ASSESSMENT_HREF} target="_blank" rel="noopener noreferrer" data-cta-placement={`paint_${placement}`} className="paint-button paint-primary">{photo ? <Camera size={19} aria-hidden="true" /> : <MessageCircle size={19} aria-hidden="true" />}{children}</a>;
 }
 
-export default function PaintCorrectionPage() {
-  useSeo({ title: PAINT_CORRECTION_TITLE, description: PAINT_CORRECTION_DESCRIPTION, canonical: url, hasArabicVersion: false, jsonLd: graph });
+function PaintCorrectionPage({ optimization }: ServiceEditorialProps) {
+  useOptimizedServiceSeo({ title: PAINT_CORRECTION_TITLE, description: PAINT_CORRECTION_DESCRIPTION, canonical: url, hasArabicVersion: false, jsonLd: graph }, optimization);
   return (
     <div className="paint-care-page min-h-screen bg-black text-off-white">
       {/* Page-scoped CSS is included in SSR HTML, so no shared prerender edit is needed. */}
@@ -35,7 +36,7 @@ export default function PaintCorrectionPage() {
           <div className="paint-hero-copy">
             <nav className="paint-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><ChevronRight size={14} aria-hidden="true" /><Link to="/services">Services</Link><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">Car Polishing &amp; Paint Correction</span></nav>
             <p className="paint-kicker">DIGI-TEC Performance Center / Dubai</p>
-            <h1 id="paint-title">Car Polishing &amp; <span>Paint Correction</span> Dubai</h1>
+            <h1 id="paint-title">{optimization?.heading ?? <>Car Polishing &amp; <span>Paint Correction</span> Dubai</>}</h1>
             <p className="paint-hero-lead">Swirled, scratched or dull paint?</p>
             <p>Our car polishing service in Al Quoz, Dubai starts with your paint’s condition. Discuss which marks can safely improve and get a quote for the assessed scope.</p>
             <div className="paint-actions"><a href="#paint-assessment" className="paint-button paint-primary">Get Paint Assessment &amp; Quote <ArrowRight size={18} aria-hidden="true" /></a><a href={PAINT_ASSESSMENT_HREF} target="_blank" rel="noopener noreferrer" className="paint-button paint-secondary" data-cta-placement="paint_hero"><MessageCircle size={18} aria-hidden="true" />WhatsApp DIGI-TEC</a></div>
@@ -91,9 +92,12 @@ export default function PaintCorrectionPage() {
         <section id="paint-faq" className="paint-section" aria-labelledby="paint-faq-title"><p className="paint-kicker">Know what to expect</p><h2 id="paint-faq-title">Car Polishing &amp; Paint Correction FAQs</h2><div className="paint-faqs">{paintFaqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div></section>
 
         <section id="paint-contact" className="paint-section paint-soft paint-split" aria-labelledby="paint-contact-title"><div><p className="paint-kicker">Car polishing near you in Dubai</p><h2 id="paint-contact-title">Visit DIGI-TEC in Al Quoz</h2><address>DIGI-TEC Performance Center<br />Al Quoz Industrial Area 3<br />Dubai, UAE<br /><a href="tel:+97143402223" data-cta-placement="paint_contact">+971 4 340 2223</a></address></div><div><p>Discuss the paint condition before visiting and confirm current opening hours and appointment availability. The team can advise on the appropriate next assessment.</p><div className="paint-actions"><ContactLink placement="contact" /><a href="tel:+97143402223" data-cta-placement="paint_contact" className="paint-button paint-secondary"><Phone size={18} aria-hidden="true" />Call the workshop</a></div><a href="https://maps.google.com/?q=Al+Quoz+Industrial+Area+3+Dubai" target="_blank" rel="noopener noreferrer" data-cta-placement="paint_location" className="paint-link"><MapPin size={18} aria-hidden="true" />View the workshop area</a><p className="paint-note"><Link to="/services/paint-protection-dubai">Explore paint-care options</Link> or <Link to="/services">all workshop services</Link>.</p></div></section>
-      </main>
+        <ServiceOptimizationContent copy={optimization} standalone />
+  </main>
       <Footer />
       <nav className="paint-mobile-contact" aria-label="Paint assessment contact shortcuts"><a href={PAINT_PHOTO_HREF} target="_blank" rel="noopener noreferrer" data-cta-placement="paint_mobile_photos"><Camera size={19} aria-hidden="true" />Send paint photos</a><a href="tel:+97143402223" data-cta-placement="paint_mobile_call"><Phone size={18} aria-hidden="true" />Call</a></nav>
     </div>
   );
 }
+
+export default withServiceOptimization('car-polishing-dubai', PaintCorrectionPage);

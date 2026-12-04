@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { ExistingServiceEditorial } from '@/components/ServiceEditorialBoundary';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { useSeo } from '@/hooks/use-seo';
 import Header from '@/components/Header';
@@ -267,6 +268,7 @@ const Tuning = () => {
         </div>
       </section>
 
+      <ExistingServiceEditorial id="tuning" />
       <FinalCTA
         title="Discuss your tuning package."
         description="Send your vehicle details and preferred stage to the Al Quoz workshop. Confirm compatibility, the published package price and the proposed work before booking."

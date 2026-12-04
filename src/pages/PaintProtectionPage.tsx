@@ -5,7 +5,8 @@ import Header from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { useLocale } from '@/i18n/use-locale';
-import { useSeo } from '@/hooks/use-seo';
+import { ServiceOptimizationContent, useOptimizedServiceSeo } from '@/components/ServiceOptimizationContent';
+import { withServiceOptimization, type ServiceEditorialProps } from '@/components/ServiceEditorialBoundary';
 import { buildBreadcrumb, buildService, buildWebPage, pageGraph, SITE_URL } from '@/lib/schema';
 import { brands } from '@/data/brands';
 import { PAINT_PROTECTION_PATH, PAINT_PROTECTION_UPDATED, paintProtectionCopy } from '@/data/paintProtectionContent';
@@ -13,7 +14,7 @@ import { PAINT_PROTECTION_PATH, PAINT_PROTECTION_UPDATED, paintProtectionCopy } 
 const hero = '/images/ppf/film-application-1200.webp';
 const relevantBrands = brands.filter(brand => ['Mercedes-Benz', 'BMW', 'Porsche', 'Ferrari', 'Lamborghini', 'Rolls-Royce', 'Range Rover'].includes(brand.name));
 
-export default function PaintProtectionPage() {
+function PaintProtectionPage({ optimization }: ServiceEditorialProps) {
   const { isArabic, locale, localizedPath } = useLocale();
   const { hash } = useLocation();
   const copy = paintProtectionCopy[locale];
@@ -27,7 +28,7 @@ export default function PaintProtectionPage() {
     buildBreadcrumb(url, [{ name: copy.home, url: localizedPath('/') }, { name: copy.services, url: localizedPath('/services') }, { name: copy.breadcrumb, url }]),
     buildService({ url, name: copy.h1, serviceType: copy.breadcrumb, description: copy.intro, image: hero }),
   ]);
-  useSeo({ title: copy.title, description: copy.description, canonical: url, hasArabicVersion: true, jsonLd: graph, ogImage: `${SITE_URL}${hero}`, ogImageAlt: copy.photoAlt, ogImageWidth: 1200, ogImageHeight: 1200 });
+  useOptimizedServiceSeo({ title: copy.title, description: copy.description, canonical: url, hasArabicVersion: true, jsonLd: graph, ogImage: `${SITE_URL}${hero}`, ogImageAlt: copy.photoAlt, ogImageWidth: 1200, ogImageHeight: 1200 }, optimization);
   const quote = (placement: string) => <a href={whatsapp} target="_blank" rel="noopener noreferrer" data-cta-placement={placement} className="ph-button ph-primary"><MessageCircle size={19} aria-hidden="true" />{copy.quote}</a>;
   const call = (placement: string) => <a href="tel:+97143402223" data-cta-placement={placement} className="ph-button ph-secondary"><Phone size={19} aria-hidden="true" />{copy.call}</a>;
   return <div className="protection-hub site-page min-h-screen" dir={isArabic ? 'rtl' : 'ltr'}>
@@ -36,7 +37,7 @@ export default function PaintProtectionPage() {
       <section className="ph-hero theme-dark-section" aria-labelledby="protection-title">
         <div className="ph-hero-copy">
           <nav className="ph-breadcrumb" aria-label={isArabic ? 'مسار الصفحة' : 'Breadcrumb'}><Link to="/">{copy.home}</Link><ChevronRight size={14} aria-hidden="true" /><Link to="/services">{copy.services}</Link><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{copy.breadcrumb}</span></nav>
-          <p className="ph-kicker">{copy.kicker}</p><h1 id="protection-title">{copy.h1}</h1><p>{copy.intro}</p>
+          <p className="ph-kicker">{copy.kicker}</p><h1 id="protection-title">{optimization?.heading ?? copy.h1}</h1><p>{copy.intro}</p>
           <div className="ph-actions">{quote('hero')}{call('hero')}</div>
         </div>
         <figure><img src={hero} srcSet="/images/ppf/film-application-640.webp 640w, /images/ppf/film-application-1200.webp 1200w" sizes="(min-width: 900px) 46vw, 100vw" width={1200} height={1200} fetchPriority="high" alt={copy.photoAlt} /><figcaption>{copy.photoCaption}</figcaption></figure>
@@ -52,8 +53,11 @@ export default function PaintProtectionPage() {
       <section id="protection-faq" className="ph-section ph-panel"><h2>{copy.faqTitle}</h2>{copy.faqs.map(faq => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</section>
       <section className="ph-section"><h2>{copy.learnTitle}</h2><nav className="ph-resources" aria-label={copy.learnTitle}><Link to="/blog/ceramic-coating-vs-ppf-dubai">{copy.compareLabel}</Link><Link to="/blog/why-ceramic-coating-matters-uae">{copy.guideLabel}</Link><Link to="/services/car-body-repair-dubai">{copy.bodyLabel}</Link></nav></section>
       <section id="protection-quote" className="ph-section ph-panel"><h2>{copy.quoteTitle}</h2><p>{copy.quoteText}</p><div className="ph-actions">{quote('service_details')}{call('service_details')}</div><address>DIGI-TEC Performance Center<br />{copy.address}<br /><a href="tel:+97143402223" data-cta-placement="final_cta">+971 4 340 2223</a></address></section>
-    </main>
+      <ServiceOptimizationContent copy={optimization} standalone />
+  </main>
     <Footer />
     <nav className="ph-mobile" aria-label={copy.mobileLabel}>{quote('paint_protection_mobile')}{call('paint_protection_mobile')}</nav>
   </div>;
 }
+
+export default withServiceOptimization('paint-protection-dubai', PaintProtectionPage);

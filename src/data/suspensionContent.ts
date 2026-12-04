@@ -1,6 +1,6 @@
 export const SUSPENSION_PATH = '/services/suspension-repair-dubai';
 export const SUSPENSION_TITLE = 'Car Suspension Repair Dubai | Air Suspension | DIGI-TEC';
-export const SUSPENSION_DESCRIPTION = 'Clunks, a harsh ride or sagging air suspension? Book a suspension inspection in Al Quoz, Dubai. Vehicle-specific diagnosis and a clear repair quote.';
+export const SUSPENSION_DESCRIPTION = 'Car sitting low, knocking over bumps or riding harshly? DIGI-TEC checks air, adaptive and conventional suspension in Al Quoz before recommending repair.';
 export const SUSPENSION_H1 = 'Car Suspension Repair in Dubai';
 export const SUSPENSION_INTRO = 'Knocks over bumps, an uneven ride height or a harsher ride? DIGI-TEC inspects conventional, adaptive and air suspension in Al Quoz, Dubai. We identify the fitted system and assess the fault before recommending parts or repairs.';
 

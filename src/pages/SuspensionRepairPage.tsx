@@ -4,7 +4,8 @@ import { ArrowDown, ArrowUpRight, Check, MapPin, MessageCircle, Phone, TriangleA
 import Header from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
-import { useSeo } from '@/hooks/use-seo';
+import { ServiceOptimizationContent, useOptimizedServiceSeo } from '@/components/ServiceOptimizationContent';
+import { withServiceOptimization, type ServiceEditorialProps } from '@/components/ServiceEditorialBoundary';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { brands } from '@/data/brands';
 import { buildBreadcrumb, buildFAQ, buildService, buildWebPage, pageGraph, SITE_URL } from '@/lib/schema';
@@ -23,17 +24,17 @@ function Enquiry({children, placement, concern}: {children:React.ReactNode; plac
   return <a className="susp-button susp-primary" href={suspensionWhatsApp(concern)} target="_blank" rel="noopener noreferrer" data-cta-placement={`suspension_${placement}`}><MessageCircle size={18} aria-hidden="true" />{children}</a>;
 }
 
-export default function SuspensionRepairPage() {
+function SuspensionRepairPage({ optimization }: ServiceEditorialProps) {
   const [selected, setSelected] = useState('noise');
   const {hash} = useLocation();
   useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({block:'start',behavior:'instant'}); }, [hash]);
-  useSeo({title:SUSPENSION_TITLE, description:SUSPENSION_DESCRIPTION, canonical:url, jsonLd:graph});
+  useOptimizedServiceSeo({title:SUSPENSION_TITLE, description:SUSPENSION_DESCRIPTION, canonical:url, jsonLd:graph}, optimization);
   const concern = suspensionConcerns.find(item=>item.id===selected) ?? suspensionConcerns[0];
 
   return <div className="susp-page"><Header overlay /><main id="main-content">
     <section className="susp-hero susp-shell" aria-labelledby="susp-title">
       <nav className="susp-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/services">Services</Link><span>/</span><span aria-current="page">Suspension repair</span></nav>
-      <div className="susp-hero-grid"><div className="susp-hero-copy"><p className="susp-kicker">Ride quality. Control. Confidence.</p><h1 id="susp-title">Car Suspension <br />Repair <span>in Dubai</span></h1><p className="susp-lead">{SUSPENSION_INTRO}</p><div className="susp-actions"><Enquiry placement="hero">Book a Suspension Inspection</Enquiry><a href="#susp-symptoms" className="susp-text-link">Explore your symptoms <ArrowDown size={17} aria-hidden="true" /></a></div><div className="susp-hero-details"><span><MapPin size={16} aria-hidden="true" />Al Quoz Industrial Area 3</span><a href="tel:+97143402223" data-cta-placement="suspension_hero_call"><Phone size={16} aria-hidden="true" />Call DIGI-TEC</a></div></div><figure className="susp-hero-photo"><img src={suspensionImage} width={1600} height={1066} {...{fetchpriority:'high'}} alt="Suspension strut, control arms and brake assembly with the wheel removed" /><figcaption>Suspension detail · components vary by vehicle</figcaption><div className="susp-photo-label"><span>Identify the system</span><span>Inspect the concern</span><span>Agree the repair</span></div></figure></div>
+      <div className="susp-hero-grid"><div className="susp-hero-copy"><p className="susp-kicker">Ride quality. Control. Confidence.</p><h1 id="susp-title">{optimization?.heading ?? <>Car Suspension <br />Repair <span>in Dubai</span></>}</h1><p className="susp-lead">{SUSPENSION_INTRO}</p><div className="susp-actions"><Enquiry placement="hero">Book a Suspension Inspection</Enquiry><a href="#susp-symptoms" className="susp-text-link">Explore your symptoms <ArrowDown size={17} aria-hidden="true" /></a></div><div className="susp-hero-details"><span><MapPin size={16} aria-hidden="true" />Al Quoz Industrial Area 3</span><a href="tel:+97143402223" data-cta-placement="suspension_hero_call"><Phone size={16} aria-hidden="true" />Call DIGI-TEC</a></div></div><figure className="susp-hero-photo"><img src={suspensionImage} width={1600} height={1066} {...{fetchpriority:'high'}} alt="Suspension strut, control arms and brake assembly with the wheel removed" /><figcaption>Suspension detail · components vary by vehicle</figcaption><div className="susp-photo-label"><span>Identify the system</span><span>Inspect the concern</span><span>Agree the repair</span></div></figure></div>
       <div className="susp-intent-strip"><span>Shock absorbers & struts</span><span>Arms, bushes & joints</span><span>Air & adaptive suspension</span></div>
     </section>
 
@@ -64,5 +65,8 @@ export default function SuspensionRepairPage() {
     <section id="susp-faq" className="susp-faq-section" aria-labelledby="susp-faq-title"><div className="susp-shell susp-faq-grid"><div><p className="susp-kicker">Before the workshop visit</p><h2 id="susp-faq-title">Your suspension <br />questions, answered.</h2><p>Cost, warning messages, air suspension and what to expect from the inspection.</p></div><Accordion type="single" collapsible className="susp-faq">{suspensionFaqs.map((faq,index)=><AccordionItem key={faq.question} value={`susp-faq-${index}`}><AccordionTrigger>{faq.question}</AccordionTrigger><AccordionContent forceMount><p>{faq.answer}</p></AccordionContent></AccordionItem>)}</Accordion></div></section>
 
     <section id="susp-booking" className="susp-booking susp-shell" aria-labelledby="susp-booking-title"><div><p className="susp-kicker">Al Quoz · Dubai</p><h2 id="susp-booking-title">Let’s understand <br />what your car needs.</h2><p>Send the vehicle details and what you have noticed. We’ll confirm coverage, the inspection scope and an available appointment.</p><Enquiry placement="booking">Arrange Your Suspension Inspection</Enquiry></div><div className="susp-location"><MapPin size={26} aria-hidden="true" /><h3>DIGI-TEC Performance Center</h3><p>Al Quoz Industrial Area 3 <br />Dubai, UAE</p><a href="https://maps.google.com/?q=Digi-Tec+Performance+Center+Al+Quoz+Industrial+Area+3+Dubai" target="_blank" rel="noopener noreferrer">Get directions <ArrowUpRight size={17} aria-hidden="true" /></a><a href="tel:+97143402223" data-cta-placement="suspension_booking_call">+971 4 340 2223</a></div></section>
+    <ServiceOptimizationContent copy={optimization} standalone />
   </main><Footer /></div>;
 }
+
+export default withServiceOptimization('suspension-repair-dubai', SuspensionRepairPage);

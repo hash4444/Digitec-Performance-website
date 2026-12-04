@@ -18,7 +18,7 @@ export const localGaragePages: LocalGaragePage[] = [
     metaTitle: 'Garage Near Me Dubai | DIGI-TEC Al Quoz',
     metaDescription: 'Looking for a garage near you in Dubai? Visit DIGI-TEC in Al Quoz for diagnostics, maintenance, repairs and clear workshop advice for all vehicle types.',
     eyebrow: 'Al Quoz Workshop Access',
-    intro: 'If you are searching for a garage near me in Dubai, DIGI-TEC Performance Center in Al Quoz Industrial Area 3 offers scheduled inspections, diagnostics, maintenance and repair support for luxury, performance and everyday cars.',
+    intro: 'DIGI-TEC Performance Center is a workshop in Al Quoz Industrial Area 3, Dubai. Contact us to arrange the right inspection, diagnosis or maintenance appointment for your car.',
     h2: 'A practical nearby garage option in Dubai',
     detail: 'The right garage should be easy to reach and easy to work with. Before any repair, the priority is to understand the concern, inspect the relevant systems and explain the next step clearly. Whether your car has a warning light, weak air-conditioning, a noise, a maintenance reminder or a drivability concern, the workshop team can help you arrange the correct inspection.',
     highlights: ['Workshop location in Al Quoz Industrial Area 3', 'Diagnostics and inspection before major repairs', 'Maintenance, mechanical, brake, suspension and electrical support', 'WhatsApp, phone and directions available before you visit'],
@@ -53,7 +53,7 @@ export const localGaragePages: LocalGaragePage[] = [
     intro: 'DIGI-TEC Performance Center is a car garage in Dubai serving luxury, performance and everyday vehicles from Al Quoz Industrial Area 3. Book an inspection for routine servicing, diagnostics or a repair concern before it becomes a larger issue.',
     h2: 'A car garage built around clear inspections',
     detail: 'A reliable car garage does more than replace parts. It should identify what is confirmed, what needs monitoring and what can be planned for later. DIGI-TEC provides a workshop route for scheduled maintenance, mechanical repairs, diagnostics, brakes, suspension, electrical systems and performance-focused work, with a clear conversation before major work begins.',
-    highlights: ['Scheduled servicing and oil changes', 'Engine, transmission and mechanical repair', 'Diagnostics, programming and electrical-system checks', 'Brake, suspension, tyre and comfort-system support'],
+    highlights: ['Scheduled servicing and oil changes', 'Engine, transmission and mechanical repair', 'Diagnostics and electrical-system checks', 'Brake, suspension, tyre and comfort-system support'],
     faqs: [
       { question: 'What services does DIGI-TEC offer?', answer: 'The workshop provides diagnostics, maintenance, mechanical repair, brakes, suspension, electrical work, air-conditioning, body and performance-related services.' },
       { question: 'Do you work on luxury and performance cars?', answer: 'Yes. DIGI-TEC works with luxury, performance and everyday vehicles, with an inspection approach matched to the vehicle and concern.' },

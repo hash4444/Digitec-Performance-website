@@ -7,7 +7,8 @@ import ProtectionProjects from '@/components/ProtectionProjects';
 import { formatVerifiedStartingPrice } from '@/lib/verified-pricing';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import PpfQuoteForm from '@/components/PpfQuoteForm';
-import { useSeo } from '@/hooks/use-seo';
+import { ServiceOptimizationContent, useOptimizedServiceSeo } from '@/components/ServiceOptimizationContent';
+import { withServiceOptimization, type ServiceEditorialProps } from '@/components/ServiceEditorialBoundary';
 import { buildBreadcrumb, buildService, buildWebPage, pageGraph, SITE_URL } from '@/lib/schema';
 import { brands } from '@/data/brands';
 import { PPF_PATH, PPF_TITLE, PPF_DESCRIPTION, PPF_H1, PPF_WHATSAPP, ppfCoverage, ppfFaqs, ppfBrandNames } from '@/data/ppfContent';
@@ -34,13 +35,13 @@ const process = [
   ['Review the finish and care', 'Review the optical finish, coverage and film edges with the team. Ask for product-specific washing, maintenance and warranty information at handover.'],
 ];
 
-export default function PpfPage() {
+function PpfPage({ optimization }: ServiceEditorialProps) {
   const { hash } = useLocation();
   useEffect(() => {
     // Restore a contextual section target after the shared route scroll reset.
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [hash]);
-  useSeo({ title: PPF_TITLE, description: PPF_DESCRIPTION, canonical: url, ogImage: `${SITE_URL}${heroImage}`, ogImageAlt: heroAlt, ogImageWidth: 1200, ogImageHeight: 1200, jsonLd: graph });
+  useOptimizedServiceSeo({ title: PPF_TITLE, description: PPF_DESCRIPTION, canonical: url, ogImage: `${SITE_URL}${heroImage}`, ogImageAlt: heroAlt, ogImageWidth: 1200, ogImageHeight: 1200, jsonLd: graph }, optimization);
   return (
     <div className="ppf-page min-h-screen bg-black text-off-white">
       <Header />
@@ -49,7 +50,7 @@ export default function PpfPage() {
           <div className="ppf-hero-copy">
             <nav className="ppf-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><ChevronRight size={14} aria-hidden="true" /><Link to="/services">Services</Link><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">Paint Protection Film</span></nav>
             <p className="ppf-eyebrow">DIGI-TEC Performance Center · Al Quoz, Dubai</p>
-            <h1 id="ppf-heading">Paint Protection Film <span>(PPF) in Dubai</span></h1>
+            <h1 id="ppf-heading">{optimization?.heading ?? <>Paint Protection Film <span>(PPF) in Dubai</span></>}</h1>
             <p className="ppf-lead">Preserve the paint. Enjoy the drive.</p>
             <p>Paint protection film installation for luxury and performance cars at DIGI-TEC in Al Quoz, Dubai. Choose full-body or selected-panel PPF coverage to add a physical barrier over the paint, with preparation and film confirmed for your vehicle.</p>
             <div className="ppf-actions"><WhatsApp placement="hero" /><a href="tel:+97143402223" data-cta-placement="ppf_hero" className="ppf-button ppf-button-secondary"><Phone size={18} aria-hidden="true" />Call the workshop</a></div>
@@ -124,9 +125,12 @@ export default function PpfPage() {
         <section id="ppf-faq" className="ppf-section" aria-labelledby="faq-heading"><p className="ppf-eyebrow">Before you decide</p><h2 id="faq-heading">PPF Questions, Answered</h2><div className="ppf-faqs">{ppfFaqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div></section>
 
         <section id="ppf-contact" className="ppf-section ppf-tinted ppf-two-column" aria-labelledby="contact-heading"><div><p className="ppf-eyebrow">PPF near you in Dubai</p><h2 id="contact-heading">Talk to DIGI-TEC in Al Quoz</h2><address>DIGI-TEC Performance Center<br />Al Quoz Industrial Area 3<br />Dubai, UAE<br /><a href="tel:+97143402223" data-cta-placement="ppf_contact">+971 4 340 2223</a></address></div><div><p>Send your vehicle details before visiting to discuss the scope and arrange a suitable time. Confirm current opening hours, appointment availability and the customer entrance with the workshop before travelling. The map link shows the workshop area.</p><div className="ppf-actions"><WhatsApp placement="contact">WhatsApp DIGI-TEC</WhatsApp><a className="ppf-button ppf-button-secondary" href="https://maps.google.com/?q=Al+Quoz+Industrial+Area+3+Dubai" target="_blank" rel="noopener noreferrer" data-cta-placement="ppf_contact"><MapPin size={18} aria-hidden="true" />View workshop area</a></div><p className="ppf-small"><Link to="/services/paint-protection-dubai">Compare paint-care options</Link> or <Link to="/services">explore all workshop services</Link>.</p></div></section>
-      </main>
+        <ServiceOptimizationContent copy={optimization} standalone />
+  </main>
       <Footer />
       <nav className="ppf-mobile-contact" aria-label="PPF contact shortcuts"><a href={PPF_WHATSAPP} target="_blank" rel="noopener noreferrer" data-cta-placement="ppf_mobile"><MessageCircle size={20} aria-hidden="true" />WhatsApp quote</a><a href="tel:+97143402223" data-cta-placement="ppf_mobile"><Phone size={19} aria-hidden="true" />Call</a></nav>
     </div>
   );
 }
+
+export default withServiceOptimization('paint-protection-film', PpfPage);

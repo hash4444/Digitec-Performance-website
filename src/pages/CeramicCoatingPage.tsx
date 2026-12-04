@@ -6,7 +6,8 @@ import ProtectionProjects from '@/components/ProtectionProjects';
 import { formatVerifiedStartingPrice } from '@/lib/verified-pricing';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { useSeo } from '@/hooks/use-seo';
+import { ServiceOptimizationContent, useOptimizedServiceSeo } from '@/components/ServiceOptimizationContent';
+import { withServiceOptimization, type ServiceEditorialProps } from '@/components/ServiceEditorialBoundary';
 import { buildBreadcrumb, buildService, buildWebPage, pageGraph, SITE_URL } from '@/lib/schema';
 import { brands } from '@/data/brands';
 import { CERAMIC_PATH, CERAMIC_TITLE, CERAMIC_DESCRIPTION, CERAMIC_H1, ceramicBrands, ceramicBenefits, ceramicOptions, ceramicProcess, ceramicFaqs, ceramicStartingPrice } from '@/data/ceramicCoatingContent';
@@ -27,8 +28,8 @@ function Quote({ placement, children = 'Get Ceramic Coating Quote' }: { placemen
   return <a className="cc-button cc-primary" href={whatsapp} target="_blank" rel="noopener noreferrer" data-cta-placement={`ceramic_${placement}`}><MessageCircle size={19} aria-hidden="true" />{children}</a>;
 }
 
-export default function CeramicCoatingPage() {
-  useSeo({ title: CERAMIC_TITLE, description: CERAMIC_DESCRIPTION, canonical: url, ogImage: `${SITE_URL}${hero}`, ogImageAlt: heroAlt, ogImageWidth: 1024, ogImageHeight: 1536, jsonLd: graph });
+function CeramicCoatingPage({ optimization }: ServiceEditorialProps) {
+  useOptimizedServiceSeo({ title: CERAMIC_TITLE, description: CERAMIC_DESCRIPTION, canonical: url, ogImage: `${SITE_URL}${hero}`, ogImageAlt: heroAlt, ogImageWidth: 1024, ogImageHeight: 1536, jsonLd: graph }, optimization);
   return (
     <div className="ceramic-page site-page min-h-screen bg-black text-off-white">
       <Header />
@@ -37,7 +38,7 @@ export default function CeramicCoatingPage() {
           <div className="cc-hero-copy">
             <nav className="cc-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><ChevronRight size={14} aria-hidden="true" /><Link to="/services">Services</Link><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">Ceramic Coating</span></nav>
             <p className="cc-kicker">DIGI-TEC Performance Center · Al Quoz</p>
-            <h1 id="ceramic-heading">{CERAMIC_H1}</h1>
+            <h1 id="ceramic-heading">{optimization?.heading ?? CERAMIC_H1}</h1>
             <p className="cc-hero-lead">A considered finish.<br />Care that goes beyond the shine.</p>
             <p>Ceramic coating for luxury and performance cars at DIGI-TEC in Al Quoz, Dubai. Discuss ceramic paint protection for gloss, water behaviour and easier cleaning, with preparation, treated surfaces and ongoing care matched to your vehicle.</p>
             <div className="cc-actions"><Quote placement="hero" /><a className="cc-button cc-secondary" href="tel:+97143402223" data-cta-placement="ceramic_hero"><Phone size={18} aria-hidden="true" />Call the workshop</a></div>
@@ -94,10 +95,13 @@ export default function CeramicCoatingPage() {
         <section id="ceramic-faq" className="cc-section" aria-labelledby="ceramic-faq-heading"><p className="cc-kicker">Before you book</p><h2 id="ceramic-faq-heading">Ceramic Coating Questions, Answered</h2><Accordion type="single" collapsible className="cc-faq">{ceramicFaqs.map((faq, index) => <AccordionItem key={faq.question} value={`ceramic-faq-${index}`}><AccordionTrigger>{faq.question}</AccordionTrigger><AccordionContent forceMount>{faq.answer}</AccordionContent></AccordionItem>)}</Accordion><div className="cc-actions"><Quote placement="faq">Check the Right Coating for Your Car</Quote></div></section>
 
         <section id="ceramic-contact" className="cc-section cc-contact cc-panel cc-split" aria-labelledby="ceramic-contact-heading"><div><p className="cc-kicker">Looking for ceramic coating near you?</p><h2 id="ceramic-contact-heading">Visit DIGI-TEC in Al Quoz</h2><address>DIGI-TEC Performance Center<br />Al Quoz Industrial Area 3<br />Dubai, UAE<br /><a href="tel:+97143402223" data-cta-placement="ceramic_contact">+971 4 340 2223</a><br /><a href="mailto:info@digitecme.com" data-cta-placement="ceramic_contact">info@digitecme.com</a></address></div><div><p>Share your vehicle details and paint-care priorities before visiting. The team can discuss the appropriate assessment and confirm appointment availability and current opening hours.</p><div className="cc-actions"><Quote placement="contact">WhatsApp DIGI-TEC</Quote><a className="cc-button cc-secondary" href="https://maps.google.com/?q=Al+Quoz+Industrial+Area+3+Dubai" target="_blank" rel="noopener noreferrer" data-cta-placement="ceramic_contact"><MapPin size={18} aria-hidden="true" />View workshop area</a></div><div className="cc-actions"><Link to="/services/paint-protection-dubai" className="cc-text-link">Compare paint-care options <ArrowRight size={16} aria-hidden="true" /></Link><Link to="/services" className="cc-text-link">Explore all workshop services <ArrowRight size={16} aria-hidden="true" /></Link></div><p className="cc-small cc-contact-note">WhatsApp opens a draft for you to review and send. <a href="/privacy-policy.pdf" target="_blank" rel="noopener noreferrer">Privacy policy</a></p></div></section>
-      </main>
+        <ServiceOptimizationContent copy={optimization} standalone />
+  </main>
       <noscript><style>{'.cc-faq [role=region][data-state=closed] { display: block; animation: none; height: auto; overflow: visible; } .cc-faq button svg { display: none; }'}</style></noscript>
       <Footer />
       <nav className="cc-mobile-contact" aria-label="Ceramic coating contact shortcuts"><a href={whatsapp} target="_blank" rel="noopener noreferrer" data-cta-placement="ceramic_mobile"><MessageCircle size={19} aria-hidden="true" />WhatsApp quote</a><a href="tel:+97143402223" data-cta-placement="ceramic_mobile"><Phone size={19} aria-hidden="true" />Call</a></nav>
     </div>
   );
 }
+
+export default withServiceOptimization('ceramic-coating', CeramicCoatingPage);

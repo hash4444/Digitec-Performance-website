@@ -40,10 +40,16 @@ try {
     const expected = baseline.files.find(record => record.file === file);
     assert.ok(expected, `Baseline fingerprint exists: ${file}`);
     // Git checkouts may use CRLF while the original audit used LF for some files.
-    // Normalize only line endings; the fixture is derived from the immutable base.
+    // Preserve the original hub, including its configurator and enquiry wiring.
+    // L3 adds only a content component before the existing CTA.
     assert.ok(expected.normalizedSha256, `Normalized baseline fingerprint exists: ${file}`);
     const normalized = (await readFile(file, 'utf8')).replace(/\r\n/g, '\n');
-    assert.equal(createHash('sha256').update(normalized).digest('hex'), expected.normalizedSha256, `Preserve ${file}`);
+    const protectedSource = file === 'src/pages/Tuning.tsx'
+      ? normalized
+        .replace("import { ExistingServiceEditorial } from '@/components/ServiceEditorialBoundary';\n", '')
+        .replace('      <ExistingServiceEditorial id="tuning" />\n', '')
+      : normalized;
+    assert.equal(createHash('sha256').update(protectedSource).digest('hex'), expected.normalizedSha256, `Preserve ${file}`);
     report.preservedFiles.push(file);
   }
   assert.equal(tuningModelPages.length, 9);

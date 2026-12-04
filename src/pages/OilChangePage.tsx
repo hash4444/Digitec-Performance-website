@@ -4,7 +4,8 @@ import { ArrowDown, ArrowUpRight, Check, MapPin, MessageCircle, Phone, Thermomet
 import Header from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
-import { useSeo } from '@/hooks/use-seo';
+import { ServiceOptimizationContent, useOptimizedServiceSeo } from '@/components/ServiceOptimizationContent';
+import { withServiceOptimization, type ServiceEditorialProps } from '@/components/ServiceEditorialBoundary';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { buildBreadcrumb, buildFAQ, buildService, buildWebPage, pageGraph, SITE_URL } from '@/lib/schema';
 import { brands } from '@/data/brands';
@@ -22,17 +23,17 @@ function WhatsApp({ children, placement, quote = false }: {children: React.React
   return <a className="oil-button oil-button-primary" href={quote ? OIL_CHANGE_QUOTE : OIL_CHANGE_WHATSAPP} target="_blank" rel="noopener noreferrer" data-cta-placement={`oil_${placement}`}><MessageCircle size={18} aria-hidden="true" />{children}</a>;
 }
 
-export default function OilChangePage() {
+function OilChangePage({ optimization }: ServiceEditorialProps) {
   const { hash } = useLocation();
   useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({block:'start', behavior:'instant'}); }, [hash]);
-  useSeo({title:OIL_CHANGE_TITLE, description:OIL_CHANGE_DESCRIPTION, canonical:url, jsonLd:graph});
+  useOptimizedServiceSeo({title:OIL_CHANGE_TITLE, description:OIL_CHANGE_DESCRIPTION, canonical:url, jsonLd:graph}, optimization);
 
   return <div className="oil-page"><Header overlay /><main id="main-content">
     <section className="oil-hero oil-shell" aria-labelledby="oil-title">
       <nav className="oil-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/services">Services</Link><span>/</span><span aria-current="page">Oil change</span></nav>
       <div className="oil-hero-grid"><div className="oil-hero-copy">
         <p className="oil-kicker"><span />Engine oil + filter / Al Quoz</p>
-        <h1 id="oil-title">Car Oil Change <span>in Dubai</span></h1>
+        <h1 id="oil-title">{optimization?.heading ?? <>Car Oil Change <span>in Dubai</span></>}</h1>
         <p className="oil-lead">{OIL_CHANGE_INTRO}</p>
         <div className="oil-actions"><a className="oil-button oil-button-primary" href="#oil-booking">Book an Oil Change <ArrowDown size={18} aria-hidden="true" /></a><a className="oil-button oil-button-secondary" href={OIL_CHANGE_WHATSAPP} target="_blank" rel="noopener noreferrer" data-cta-placement="oil_hero_whatsapp"><MessageCircle size={18} aria-hidden="true" />WhatsApp DIGI-TEC</a></div>
         <div className="oil-hero-meta"><a href="tel:+97143402223" data-cta-placement="oil_hero_call"><Phone size={16} aria-hidden="true" />Call DIGI-TEC</a><span>Scope confirmed before work begins</span></div>
@@ -89,5 +90,8 @@ export default function OilChangePage() {
     <section id="oil-faq" className="oil-section oil-shell oil-faq-grid" aria-labelledby="oil-faq-title"><div><p className="oil-kicker">Before you book</p><h2 id="oil-faq-title">Oil change questions, <br />answered.</h2><p>Oil, intervals, scope and the next step for your car.</p></div><Accordion className="oil-faq" type="single" collapsible>{oilFaqs.map((faq,index)=><AccordionItem key={faq.question} value={`oil-faq-${index}`}><AccordionTrigger>{faq.question}</AccordionTrigger><AccordionContent forceMount><p>{faq.answer}</p></AccordionContent></AccordionItem>)}</Accordion></section>
 
     <section id="oil-booking" className="oil-booking oil-shell" aria-labelledby="oil-booking-title"><div><p className="oil-kicker">Your next oil service</p><h2 id="oil-booking-title">Book your oil change.</h2><p>Send your make, model, year and mileage. We’ll confirm the oil-and-filter scope, quote and available appointment.</p><WhatsApp placement="booking">Book Your Oil Change</WhatsApp></div><div className="oil-location"><MapPin size={25} aria-hidden="true" /><h3>Oil change in Al Quoz, Dubai</h3><p>DIGI-TEC Performance Center <br />Al Quoz Industrial Area 3 <br />Dubai, UAE</p><a href="https://maps.google.com/?q=Digi-Tec+Performance+Center+Al+Quoz+Industrial+Area+3+Dubai" target="_blank" rel="noopener noreferrer" data-cta-placement="oil_directions">Get directions <ArrowUpRight size={18} aria-hidden="true" /></a><a href="tel:+97143402223" data-cta-placement="oil_booking_call">+971 4 340 2223</a></div></section>
+    <ServiceOptimizationContent copy={optimization} standalone />
   </main><Footer /></div>;
 }
+
+export default withServiceOptimization('oil-change-dubai', OilChangePage);

@@ -21,7 +21,8 @@ import PorscheServiceDetails from '@/components/PorscheServiceDetails';
 import { arabicServiceContent } from '@/data/arabicServiceContent';
 import { getR1ServiceContent } from '@/data/r1ServiceContent';
 import { getR11RangeRoverBodyContent } from '@/data/r11RangeRoverBodyContent';
-import { useSeo } from '@/hooks/use-seo';
+import { ServiceOptimizationContent, useOptimizedServiceSeo } from '@/components/ServiceOptimizationContent';
+import { ServiceEditorialBoundary, type ServiceEditorialProps } from '@/components/ServiceEditorialBoundary';
 import {
   Accordion,
   AccordionContent,
@@ -532,10 +533,11 @@ const lamborghiniServiceOverride = (combo: NonNullable<ReturnType<typeof getBran
   return { ...combo, ...shared };
 };
 
-const BrandServicePage: React.FC<BrandServicePageProps> = ({
+const BrandServicePageContent: React.FC<BrandServicePageProps & ServiceEditorialProps> = ({
   brandSlugOverride,
   serviceSlugOverride,
   canonicalPath,
+  optimization,
 }) => {
   const { isArabic, localizedPath } = useLocale();
   const { brandSlug: routeBrandSlug, serviceSlug: routeServiceSlug } = useParams<{ brandSlug: string; serviceSlug: string }>();
@@ -657,14 +659,14 @@ const BrandServicePage: React.FC<BrandServicePageProps> = ({
     return pageGraph([webPage, breadcrumb, brandEntity, service, ...(faq ? [faq] : [])]);
   }, [combo, brand, isArabic, mercedesServiceMedia, profile, url]);
 
-  useSeo({
+  useOptimizedServiceSeo({
     title: combo ? combo.metaTitle : isArabic ? 'خدمة السيارات | مركز ديجي-تك' : 'Brand Service | Digi-Tec Performance Centre',
     description: combo ? combo.metaDescription : isArabic ? 'خدمة متخصصة للسيارات في دبي لدى مركز ديجي-تك.' : 'Specialist brand service in Dubai at Digi-Tec Performance Centre.',
     canonical: combo ? url : `${SITE_URL}/services`,
     noindex: !combo || !brand || !profile,
     hasArabicVersion: !(combo?.brandSlug === 'rox-service-dubai' && combo.serviceSlug === 'soft-close-door-installation'),
     jsonLd,
-  });
+  }, optimization);
 
   if (!combo || !brand) {
     return <Navigate to={localizedPath('/services')} replace />;
@@ -750,7 +752,7 @@ const BrandServicePage: React.FC<BrandServicePageProps> = ({
               </span>
             </div>
             <h1 className="mb-5 max-w-4xl text-[clamp(2.65rem,5vw,5.1rem)] font-semibold leading-[0.98] tracking-[-0.05em]">
-            {combo.h1}
+            {optimization?.heading ?? combo.h1}
             </h1>
             <p className="mb-8 max-w-2xl text-base leading-8 text-white/58 sm:text-lg">
               {combo.heroCopy}
@@ -1081,10 +1083,20 @@ const BrandServicePage: React.FC<BrandServicePageProps> = ({
           href={whatsappHref}
         />}
       </div>
+        <ServiceOptimizationContent copy={optimization} standalone />
       </main>
       <Footer />
     </div>
   );
 };
 
-export default BrandServicePage;
+export default function BrandServicePage(props: BrandServicePageProps) {
+  const { englishPath } = useLocale();
+  const path = englishPath.replace(/\/$/, '');
+  // Only the existing Mercedes service owners and the ROX installation may opt in.
+  const serviceId = props.brandSlugOverride === 'mercedes-benz-service-dubai' && path.startsWith('/services/mercedes-')
+    ? path.slice('/services/'.length)
+    : path === '/brands/rox-service-dubai/soft-close-door-installation' ? 'soft-close-door-installation' : undefined;
+  if (!serviceId) return <BrandServicePageContent {...props} />;
+  return <ServiceEditorialBoundary id={serviceId}>{optimization => <BrandServicePageContent {...props} optimization={optimization} />}</ServiceEditorialBoundary>;
+}
