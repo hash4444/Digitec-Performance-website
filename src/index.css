@@ -446,6 +446,164 @@ div.min-h-screen.bg-black.text-off-white .rounded-3xl {
   color: #ff6b35;
 }
 
+.nav-overlay {
+  --menu-surface: #101011;
+  --menu-text: #f5f2ef;
+  --menu-muted: #c1b8b4;
+  --menu-accent: #ff926e;
+  --menu-glow: rgb(165 59 25 / 20%);
+  --menu-pill: #f5f2ef;
+  --menu-pill-text: #171819;
+  --menu-top: max(6rem, env(safe-area-inset-top));
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse 75% 51% at 50% 106%, var(--menu-glow), transparent), var(--menu-surface);
+  color: var(--menu-text);
+}
+
+html.theme-light .nav-overlay {
+  --menu-surface: #f5f2ee;
+  --menu-text: #171819;
+  --menu-muted: #645750;
+  --menu-accent: #a73b17;
+  --menu-glow: rgb(255 107 53 / 18%);
+  --menu-pill: #171819;
+  --menu-pill-text: #f5f2ef;
+}
+
+.nav-overlay-header {
+  padding-bottom: 0.75rem;
+  background: linear-gradient(var(--menu-surface) 80%, transparent);
+}
+
+@media (min-width: 1024px) {
+  .nav-overlay {
+    --menu-top: max(7.25rem, env(safe-area-inset-top));
+  }
+}
+
+.nav-overlay-scroll {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: var(--menu-top) max(1.5rem, env(safe-area-inset-left), env(safe-area-inset-right)) max(1.75rem, env(safe-area-inset-bottom));
+  scroll-padding-block: var(--menu-top) 1.5rem;
+}
+
+.nav-overlay-content {
+  flex: none;
+  margin-block: auto;
+  text-align: center;
+}
+
+.nav-overlay-links {
+  display: grid;
+  gap: clamp(0.2rem, 0.7svh, 0.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(2rem, min(10.6vw, 7.15svh), 5.5rem);
+  font-weight: 400;
+  letter-spacing: -0.065em;
+  line-height: 1.04;
+}
+
+.nav-overlay:dir(rtl) .nav-overlay-links {
+  letter-spacing: normal;
+  line-height: 1.13;
+}
+
+.nav-overlay-links a {
+  position: relative;
+  display: inline-block;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 0.2rem;
+  color: inherit;
+}
+
+.nav-overlay-links a[aria-current='page']::after {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: calc(100% + 0.55rem);
+  width: 0.36rem;
+  height: 0.36rem;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--menu-accent);
+  content: '';
+}
+
+.nav-overlay-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: clamp(1.3rem, 3.6svh, 2.6rem);
+  padding-block: 0.35rem;
+  padding-inline: 1.25rem 0.35rem;
+  border-radius: 999px;
+  background: var(--menu-pill);
+  color: var(--menu-pill-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nav-overlay-contact-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #ff6b35;
+  color: #171819;
+}
+
+.nav-overlay-details {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  margin-top: clamp(1.1rem, 2.8svh, 1.75rem);
+  color: var(--menu-muted);
+  font-size: 0.875rem;
+}
+
+.nav-overlay-content a:focus-visible {
+  outline: 2px solid var(--menu-accent);
+  outline-offset: 4px;
+}
+
+.nav-overlay :is(.nav-overlay-links a, .nav-overlay-details a):hover {
+  color: var(--menu-accent);
+}
+
+.nav-overlay-contact:hover .nav-overlay-contact-icon {
+  background: #ff9974;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-overlay[open] .nav-overlay-content {
+    animation: nav-overlay-enter 220ms ease-out both;
+  }
+
+  .nav-overlay-content a {
+    transition: color 150ms ease;
+  }
+}
+
+@keyframes nav-overlay-enter {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @keyframes brand-marquee-scroll {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
